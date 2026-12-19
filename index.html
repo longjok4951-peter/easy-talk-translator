@@ -364,6 +364,12 @@ function clearRecords() {
 
 direction();
 render();
+
+const searchQuery = new URLSearchParams(window.location.search)
+  .get("q");
+if (searchQuery && searchQuery.trim()) {
+  addRecord(searchQuery.trim());
+}
 </script>
 </body>
 </html>
