@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EASY TALK</title>
+<style>
+body {
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#101827;
+  color:white;
+}
+header {
+  text-align:center;
+  padding:22px;
+  background:#17243a;
+}
+h1 {color:#55d6be;margin:5px;}
+main {padding:16px;max-width:650px;margin:auto;}
+button,select {
+  padding:13px;
+  border:0;
+  border-radius:10px;
+  margin:4px;
+  font-size:15px;
+}
+button {cursor:pointer;}
+.start {background:#16b99a;color:white;}
+.stop {background:#e05252;color:white;}
+.save {background:#3478e5;color:white;}
+.panel {
+  background:#1d2b42;
+  padding:15px;
+  border-radius:12px;
+  margin:12px 0;
+}
+.result {
+  background:#263a55;
+  padding:12px;
+  margin:10px 0;
+  border-radius:9px;
+  overflow-wrap:anywhere;
+}
+.small {color:#aabbd0;font-size:13px;}
+#status {color:#55d6be;}
+input {padding:9px;width:90%;margin:8px 0;}
+</style>
+</head>
+
+<body>
+<header>
+<h1>EASY TALK</h1>
+<div>실시간 한국어 ↔ 영어 통역</div>
+</header>
+
+<main>
+
+<div class="panel">
+  <h3>🌐 번역 방향</h3>
+  <div id="direction">한국어 → 영어</div>
+  <button onclick="swap()">⇄ 언어 전환</button>
+</div>
+
+<div class="panel">
+  <h3>🎤 실시간 통역</h3>
+  <button class="start" onclick="start()">통역 시작</button>
+  <button class="stop" onclick="stop()">통역 종료</button>
+  <p id="status">대기 중</p>
+  <div class="small" id="interim"></div>
+  <label>
+    <input type="checkbox" id="autoSpeak">
+    번역 결과 자동 음성 출력
+  </label>
+</div>
+
+<div class="panel">
+  <h3>📝 번역 기록</h3>
+  <div id="records"></div>
+</div>
+
+<div class="panel">
+  <h3>💾 기록 저장</h3>
+  <button class="save" onclick="exportTxt(false)">
+    전체 기록 저장
+  </button>
+  <button class="save" onclick="exportTxt(true)">
+    원문만 저장
+  </button>
+  <button onclick="clearRecords()">기록 삭제</button>
+  <p class="small">기록은 현재 스마트폰 브라우저에 저장됩니다.</p>
+</div>
+
+<div class="panel">
+  <h3>번역 설정</h3>
+  <p class="small">
+    MyMemory 무료 번역 서비스 사용.
+    연락용 이메일을 등록하면 무료 한도가 늘어날 수 있습니다.
+  </p>
+  <input id="email" type="email"
+    placeholder="선택사항: 연락용 이메일">
+</div>
+
+</main>
+
+<script>
+let source = "ko";
+let target = "en";
+let recognition = null;
+let listening = false;
+let restartTimer = null;
+let translationQueue = Promise.resolve();
+
+let entries = JSON.parse(
+  localStorage.getItem("easyTalkRecords") || "[]"
+);
+
+function direction() {
+  document.getElementById("direction").textContent =
+    source === "ko"
+    ? "한국어 → 영어"
+    : "영어 → 한국어";
+}
+
+function saveLocal() {
+  localStorage.setItem(
+    "easyTalkRecords", JSON.stringify(entries)
+  );
+}
+
+function render() {
+  const box = document.getElementById("records");
+  box.innerHTML = "";
+
+  entries.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "result";
+
+    const time = document.createElement("div");
+    time.className = "small";
+    time.textContent = item.time;
+
+    const original = document.createElement("p");
+    original.textContent = "원문: " + item.original;
+
+    const translated = document.createElement("p");
+    translated.textContent =
+      "번역: " + (item.translation || "번역 대기 중");
+
+    const speak = document.createElement("button");
+    speak.textContent = "🔊 듣기";
+    speak.onclick = () => speakText(item.translation);
+
+    div.append(time, original, translated, speak);
+    box.appendChild(div);
+  });
+}
+
+function swap() {
+  stop();
+  [source, target] = [target, source];
+  direction();
+}
+
+function splitText(text) {
+  const result = [];
+  while (text.length > 120) {
+    result.push(text.slice(0,120));
+    text = text.slice(120);
+  }
+  if (text.trim()) result.push(text);
+  return result;
+}
+
+async function translate(text) {
+  const parts = splitText(text);
+  const translated = [];
+
+  for (const part of parts) {
+    const params = new URLSearchParams({
+      q: part,
+      langpair: source + "|" + target
+    });
+
+    const email = document.getElementById("email").value.trim();
+    if (email) params.set("de", email);
+
+    const response = await fetch(
+      "https://api.mymemory.translated.net/get?" +
+      params.toString()
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || Number(data.responseStatus) !== 200) {
+      throw new Error(
+        data.responseDetails || "번역 서비스 오류"
+      );
+    }
+
+    translated.push(data.responseData.translatedText);
+  }
+
+  return translated.join(" ");
+}
+
+function addRecord(text) {
+  const item = {
+    time: new Date().toLocaleString("ko-KR"),
+    original: text,
+    translation: ""
+  };
+
+  entries.push(item);
+  saveLocal();
+  render();
+
+  translationQueue = translationQueue.then(async () => {
+    try {
+      item.translation = await translate(text);
+    } catch (error) {
+      item.translation = "번역 실패: " + error.message;
+    }
+
+    saveLocal();
+    render();
+
+    if (document.getElementById("autoSpeak").checked) {
+      speakText(item.translation);
+    }
+  });
+}
+
+function start() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("이 브라우저에서 음성인식을 사용할 수 없습니다.");
+    return;
+  }
+
+  if (listening) return;
+
+  listening = true;
+
+  document.getElementById("status").textContent =
+    "🎤 음성인식 중";
+
+  function createRecognition() {
+    recognition = new SpeechRecognition();
+    recognition.lang = source === "ko" ? "ko-KR" : "en-US";
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = event => {
+      let interim = "";
+
+      for (let i = event.resultIndex;
+           i < event.results.length; i++) {
+
+        const text = event.results[i][0].transcript;
+
+        if (event.results[i].isFinal) {
+          if (text.trim()) {
+            addRecord(text.trim());
+          }
+        } else {
+          interim += text;
+        }
+      }
+
+      document.getElementById("interim").textContent =
+        interim;
+    };
+
+    recognition.onerror = event => {
+      if (event.error === "not-allowed") {
+        listening = false;
+        document.getElementById("status").textContent =
+          "마이크 권한을 확인해 주세요.";
+      }
+    };
+
+    recognition.onend = () => {
+      if (listening) {
+        restartTimer = setTimeout(() => {
+          try {
+            recognition.start();
+          } catch(e) {}
+        }, 700);
+      }
+    };
+
+    recognition.start();
+  }
+
+  try {
+    createRecognition();
+  } catch(e) {
+    listening = false;
+    alert("마이크 시작에 실패했습니다.");
+  }
+}
+
+function stop() {
+  listening = false;
+  clearTimeout(restartTimer);
+
+  if (recognition) {
+    recognition.stop();
+  }
+
+  document.getElementById("status").textContent =
+    "통역 종료";
+}
+
+function speakText(text) {
+  if (!text || text.startsWith("번역 실패")) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = target === "en" ? "en-US" : "ko-KR";
+  speechSynthesis.speak(utterance);
+}
+
+function exportTxt(originalOnly) {
+  if (!entries.length) {
+    alert("저장할 기록이 없습니다.");
+    return;
+  }
+
+  const text = entries.map(item => {
+    return originalOnly
+      ? item.time + "\n" + item.original
+      : item.time + "\n원문: " + item.original +
+        "\n번역: " + item.translation;
+  }).join("\n\n");
+
+  const blob = new Blob(
+    ["\uFEFF" + text],
+    {type:"text/plain;charset=utf-8"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "EasyTalk_" +
+    new Date().toISOString().slice(0,10) + ".txt";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+
+function clearRecords() {
+  if (confirm("저장된 기록을 모두 삭제할까요?")) {
+    entries = [];
+    saveLocal();
+    render();
+  }
+}
+
+direction();
+render();
+</script>
+</body>
+</html>
