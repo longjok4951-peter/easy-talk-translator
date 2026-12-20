@@ -1,427 +1,419 @@
 <!DOCTYPE html>
 <html lang="ko">
-
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>EASY TALK V2.1</title>
+<title>실시간 통역 회의록 스튜디오</title>
 
 <style>
-
 * {
   box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont,
+  "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-  margin: 0;
+  max-width: 850px;
+  margin: 15px auto;
   padding: 12px;
-  background: #101827;
-  color: white;
-  font-family: Arial, sans-serif;
+  background: #edf2f7;
+  color: #172033;
 }
 
-.container {
-  max-width: 750px;
-  margin: auto;
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 18px;
+  box-shadow: 0 5px 20px rgba(0,0,0,.08);
 }
 
 h2 {
   text-align: center;
-  color: #60a5fa;
-}
-
-.card {
-  background: #1e293b;
-  border-radius: 14px;
-  padding: 14px;
-  margin-bottom: 12px;
+  font-size: 22px;
+  margin-bottom: 20px;
 }
 
 .row {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-button, select, input {
-  padding: 12px;
-  border-radius: 9px;
-  border: 1px solid #475569;
+input, select, button, textarea {
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
   font-size: 15px;
 }
 
+input {
+  flex: 1;
+  min-width: 150px;
+  padding: 12px;
+}
+
+select {
+  flex: 1;
+  padding: 12px;
+  background: white;
+}
+
 button {
-  background: #334155;
-  color: white;
+  padding: 13px;
+  background: white;
   cursor: pointer;
 }
 
 button:disabled {
-  opacity: .5;
+  opacity: .45;
 }
 
 .primary {
   background: #2563eb;
+  color: white;
+  border: none;
+  font-weight: bold;
 }
 
 .danger {
   background: #dc2626;
-}
-
-.green {
-  background: #059669;
-}
-
-input, select {
-  background: #0f172a;
   color: white;
+  border: none;
+  font-weight: bold;
 }
 
-#apiKey {
-  flex: 1;
-  min-width: 180px;
+.warn {
+  background: #d97706;
+  color: white;
+  border: none;
 }
 
-.status {
+.dark {
   background: #334155;
-  padding: 12px;
-  border-radius: 9px;
-  text-align: center;
-  margin-bottom: 12px;
-  color: #93c5fd;
+  color: white;
+  border: none;
 }
 
-#timeline {
-  max-height: 65vh;
-  overflow-y: auto;
-}
-
-.sentence {
-  background: #253b59;
-  border-left: 4px solid #60a5fa;
-  padding: 14px;
-  margin-bottom: 12px;
-  border-radius: 10px;
-  font-size: var(--fontSize, 17px);
-  line-height: 1.65;
-}
-
-.source {
-  color: #ffffff;
-  margin-bottom: 12px;
-  overflow-wrap: anywhere;
-}
-
-.translation {
-  color: #93c5fd;
-  border-top: 1px solid #475569;
-  padding-top: 10px;
-  overflow-wrap: anywhere;
-}
-
-.time {
-  font-size: 12px;
-  color: #94a3b8;
-  margin-bottom: 10px;
-}
-
-.pending {
-  color: #fbbf24;
+.start-row button {
+  flex: 1;
+  min-width: 140px;
+  min-height: 65px;
+  font-size: 17px;
+  font-weight: bold;
 }
 
 .label {
-  color: #93c5fd;
+  font-size: 16px;
   font-weight: bold;
-  margin-bottom: 7px;
+  margin: 18px 0 8px;
+  color: #334155;
+}
+
+.hint {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+.status {
+  background: #f1f5f9;
+  padding: 14px;
+  border-radius: 12px;
+  text-align: center;
+  font-size: 14px;
+  margin: 15px 0;
+  line-height: 1.5;
+}
+
+/* 원문 / 번역 분리 */
+
+.logs-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+
+@media (min-width: 760px) {
+  .logs-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.log-panel {
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1px solid #dbe3ed;
+}
+
+.log-title {
+  padding: 13px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.source-title {
+  background: #17243d;
+  color: white;
+}
+
+.target-title {
+  background: #07516c;
+  color: white;
+}
+
+.box {
+  height: 280px;
+  overflow-y: auto;
+  padding: 12px;
+  font-size: 16px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.source-box {
+  background: #101b31;
+  color: #f1f5f9;
+}
+
+.target-box {
+  background: #07364e;
+  color: #e0f7ff;
+}
+
+.line-item {
+  border-bottom: 1px solid rgba(255,255,255,.15);
+  padding: 11px 0;
+}
+
+.line-time {
+  display: block;
+  color: #9eb2ca;
+  font-size: 12px;
+  margin-bottom: 5px;
 }
 
 textarea {
   width: 100%;
-  background: #0f172a;
-  color: white;
-  border: 1px solid #475569;
-  border-radius: 9px;
-  padding: 12px;
-  font-size: 15px;
+  padding: 13px;
   line-height: 1.6;
+  resize: vertical;
 }
 
-#minutes {
-  min-height: 230px;
+.minutes {
+  background: #f8fafc;
 }
 
-.small {
-  color: #94a3b8;
+.meta {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
   font-size: 12px;
-  line-height: 1.6;
+  color: #64748b;
+  margin-top: 12px;
 }
 
-.chunk {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  background: #0f172a;
-  padding: 12px;
-  border-radius: 9px;
-  margin-bottom: 8px;
-  font-size: 14px;
+.filename-row {
+  display: flex;
+  gap: 8px;
 }
 
+.filename-row input {
+  width: 100%;
+}
+
+@media(max-width:420px) {
+  .card {
+    padding: 13px;
+  }
+
+  .box {
+    height: 260px;
+    font-size: 16px;
+  }
+
+  .start-row button {
+    font-size: 15px;
+  }
+}
 </style>
-
 </head>
 
 <body>
 
-<div class="container">
-
-<h2>🎙️ EASY TALK V2.1</h2>
-
-<p style="text-align:center;color:#94a3b8">
-실시간 한·영 번역 및 회의록
-</p>
-
-
-<!-- API KEY -->
-
 <div class="card">
 
-<div class="label">
-Gemini 3.5 Flash-Lite API 키
+<h2>🎙️ 실시간 통역 · 회의록 스튜디오</h2>
+
+<div class="label">Gemini API 설정</div>
+
+<div class="row">
+  <input
+    type="password"
+    id="apiKeyInput"
+    placeholder="Gemini API 키 입력"
+  >
+
+  <button id="saveKeyBtn" class="primary">
+    API 키 저장
+  </button>
 </div>
+
+<div class="hint">
+Gemini 3.5 Flash-Lite 사용<br>
+API 키는 이 브라우저에 저장됩니다.
+공개 저장소에 API 키를 직접 입력하거나 공유하지 마세요.
+</div>
+
+<div class="label">통역 설정</div>
 
 <div class="row">
 
-<input id="apiKey"
-type="password"
-placeholder="Gemini API 키 입력">
-
-<button id="showKey">
-보기
-</button>
-
-</div>
-
-<p class="small">
-Gemini 3.5 Flash-Lite 사용.
-API 키는 브라우저에 영구 저장하지 않습니다.
-</p>
-
-</div>
-
-
-<!-- LANGUAGE -->
-
-<div class="card">
-
-<div class="label">
-번역 방향
-</div>
-
-<div class="row">
-
-<select id="direction" style="flex:1">
-
-<option value="ko-en">
-🇰🇷 한국어 → 🇺🇸 영어
-</option>
-
-<option value="en-ko">
-🇺🇸 영어 → 🇰🇷 한국어
-</option>
-
+<select id="direction">
+  <option value="ko-en">한국어 → 영어</option>
+  <option value="en-ko">영어 → 한국어</option>
 </select>
 
-<button id="fontDown">
-가-
-</button>
+<select id="tone">
+  <option value="business">비즈니스 / 회의체</option>
+  <option value="natural">자연스러운 대화체</option>
+</select>
 
-<button id="fontUp">
-가+
-</button>
-
-</div>
-
-
-<div class="row">
-
-<button id="wakeBtn" style="flex:1">
-💡 화면 유지 OFF
-</button>
-
-<button id="scrollBtn" style="flex:1">
-자동 스크롤 ON
+<button id="wakeLockBtn">
+💡 화면유지 OFF
 </button>
 
 </div>
 
+<div class="hint">
+회의 중에는 화면을 켜두고 Chrome을 전면에서 실행하는 것을 권장합니다.
 </div>
 
+<div class="row start-row">
 
-<!-- START STOP -->
-
-<div class="row">
-
-<button id="startBtn"
-class="primary"
-style="flex:1">
-
-▶️ 통역 시작
-
+<button id="startBtn" class="primary">
+▶ 시작
 </button>
 
-<button id="stopBtn"
-class="danger"
-style="flex:1"
-disabled>
-
-⏹️ 종료 및 회의록
-
+<button id="stopBtn" class="danger" disabled>
+■ 종료 및 회의록 생성
 </button>
 
 </div>
 
-
-<div class="status" id="status">
-대기 중
+<div class="status" id="statusText">
+대기 중입니다.
 </div>
 
 
-<!-- LIVE TRANSLATION -->
+<!-- 원문 / 번역 독립 영역 -->
 
-<div class="card">
+<div class="logs-grid">
+
+<section class="log-panel">
+
+<div class="log-title source-title">
+📝 원문 문장 로그
+</div>
+
+<div id="sourceLog" class="box source-box">
+</div>
+
+</section>
+
+
+<section class="log-panel">
+
+<div class="log-title target-title">
+🌐 번역 문장 로그
+</div>
+
+<div id="targetLog" class="box target-box">
+</div>
+
+</section>
+
+</div>
+
 
 <div class="label">
-실시간 통역 기록
-</div>
-
-<div id="interim"
-style="color:#fbbf24;padding:8px;min-height:35px">
-
-음성 인식 대기 중...
-
-</div>
-
-<div id="timeline"></div>
-
-<div class="small" id="count">
-총 0문장
-</div>
-
-</div>
-
-
-<!-- MANUAL TEXT -->
-
-<div class="card">
-
-<div class="label">
-수동 텍스트 입력
+현재 구간 발화 / 수동 입력
 </div>
 
 <textarea
-id="manualText"
+id="bufferInput"
 rows="4"
-placeholder="번역할 문장을 입력하거나 녹음 앱의 텍스트를 붙여넣으세요.">
-</textarea>
+placeholder="실시간 음성인식 내용이 쌓입니다. 녹음 텍스트를 직접 붙여넣을 수도 있습니다."
+></textarea>
 
-<button id="addText"
-class="green"
-style="width:100%;margin-top:8px">
-
-텍스트 번역 및 저장
-
-</button>
-
-</div>
-
-
-<!-- CHUNK -->
-
-<div class="card">
 
 <div class="label">
-10분 단위 자동 정제
+10분 단위 자동 정제 기록
 </div>
 
-<div id="chunks">
-정제 기록이 없습니다.
+<div id="chunkLog"
+class="box"
+style="background:#e8eef6;color:#172033;border-radius:12px;height:220px;">
 </div>
 
-</div>
-
-
-<!-- MINUTES -->
-
-<div class="card">
 
 <div class="label">
-최종 회의록
+최종 스크립트 및 회의록
 </div>
 
 <textarea
-id="minutes"
+id="minutesBox"
+class="minutes"
+rows="12"
 readonly
-placeholder="회의 종료 후 회의록이 생성됩니다.">
-</textarea>
+placeholder="회의 종료 후 최종 회의록이 생성됩니다."
+></textarea>
+
+
+<div class="label">
+💾 저장할 파일명
+</div>
+
+<div class="filename-row">
+
+<input
+id="filenameInput"
+type="text"
+placeholder="저장할 파일명을 입력하세요"
+>
 
 </div>
 
+<div class="hint">
+파일명은 자유롭게 변경할 수 있습니다.
+확장자 .txt는 자동으로 붙습니다.
+</div>
 
-<!-- EXPORT -->
-
-<div class="card">
 
 <div class="row">
 
-<button id="exportTxt"
-class="primary"
-style="flex:1">
-
-TXT 저장
-
+<button id="exportBtn" class="dark" style="flex:1">
+💾 파일 저장
 </button>
 
-<button id="exportJson"
-style="flex:1">
-
-JSON 백업
-
-</button>
-
-</div>
-
-<button id="clearBtn"
-class="danger"
-style="width:100%">
-
-전체 기록 초기화
-
+<button id="clearBtn" style="flex:1">
+초기화
 </button>
 
 </div>
 
 
-<!-- TIMER -->
+<div class="meta">
 
-<div class="card">
+<span id="timerInfo">
+경과 00:00 / 다음 정제 10:00
+</span>
 
-<div class="small" id="timer">
-
-경과 시간: 00:00:00 / 다음 정제: 10분
-
-</div>
-
-<p class="small">
-
-음성인식은 Chrome 및 인터넷 연결 상태에 따라
-중간에 중단될 수 있습니다.
-
-회사 기밀 회의는 외부 서비스 전송에 대한
-회사 보안 승인을 먼저 확인하세요.
-
-</p>
+<span id="chunkCount">
+문장 0건 · 구간 0건
+</span>
 
 </div>
 
@@ -430,870 +422,820 @@ style="width:100%">
 
 <script>
 
-
-// ===================================
-// 기본 설정
-// ===================================
-
-const $ = id => document.getElementById(id);
-
-const CHUNK_TIME = 10 * 60 * 1000;
-
-const DB_NAME = "EasyTalkV21";
-
-const STORE_NAME = "records";
+const CHUNK_MS = 10 * 60 * 1000;
 
 const GEMINI_MODEL = "gemini-3.5-flash-lite";
 
-let state = {
+const KEY_STORAGE = "gemini_translator_api_key";
 
-  sentences: [],
+const STATE_STORAGE = "studio_state_v4";
 
-  chunks: [],
+const BUFFER_STORAGE = "studio_buffer_v5";
 
-  minutes: "",
-
-  pendingRaw: []
-
-};
+const $ = id => document.getElementById(id);
 
 
-let db = null;
+const apiKeyInput = $("apiKeyInput");
+const saveKeyBtn = $("saveKeyBtn");
 
-let saveChain = Promise.resolve();
+const directionEl = $("direction");
+const toneEl = $("tone");
 
-let translationChain = Promise.resolve();
+const startBtn = $("startBtn");
+const stopBtn = $("stopBtn");
 
-let chunkChain = Promise.resolve();
+const statusText = $("statusText");
 
-let recognition = null;
+const sourceLog = $("sourceLog");
+const targetLog = $("targetLog");
 
-let running = false;
+const bufferInput = $("bufferInput");
 
-let recognizing = false;
+const chunkLog = $("chunkLog");
 
-let wakeLock = null;
+const minutesBox = $("minutesBox");
 
-let autoScroll = true;
+const filenameInput = $("filenameInput");
 
-let startTime = 0;
+const exportBtn = $("exportBtn");
+const clearBtn = $("clearBtn");
 
-let lastChunkTime = 0;
+const timerInfo = $("timerInfo");
+const chunkCount = $("chunkCount");
 
-let timer = null;
+const wakeLockBtn = $("wakeLockBtn");
+
+
+function loadState() {
+
+  try {
+
+    const data = JSON.parse(
+      localStorage.getItem(STATE_STORAGE)
+      || "{}"
+    );
+
+    return {
+      sentences: Array.isArray(data.sentences)
+        ? data.sentences : [],
+
+      chunks: Array.isArray(data.chunks)
+        ? data.chunks : [],
+
+      minutes: data.minutes || ""
+    };
+
+  } catch {
+
+    return {
+      sentences: [],
+      chunks: [],
+      minutes: ""
+    };
+
+  }
+
+}
+
+
+let state = loadState();
+
+let isRunning = false;
+
+let sessionStartMs = 0;
+
+let lastChunkMs = 0;
+
+let tickTimer = null;
 
 let restartTimer = null;
 
-let restartDelay = 1000;
+let recognition = null;
 
-let fontSize = 17;
+let isRecognizing = false;
 
+let wakeLock = null;
 
-const SR =
-  window.SpeechRecognition ||
-  window.webkitSpeechRecognition;
+let keepAwake = false;
 
+let translationQueue = Promise.resolve();
 
-// ===================================
-// INDEXED DB
-// ===================================
-
-function openDB() {
-
-  return new Promise((resolve, reject) => {
-
-    const request = indexedDB.open(DB_NAME, 1);
-
-    request.onupgradeneeded = () => {
-
-      const database = request.result;
-
-      if (!database.objectStoreNames.contains(STORE_NAME)) {
-
-        database.createObjectStore(STORE_NAME, {
-          keyPath: "id"
-        });
-
-      }
-
-    };
-
-    request.onsuccess = () => resolve(request.result);
-
-    request.onerror = () => reject(request.error);
-
-  });
-
-}
+let chunkQueue = Promise.resolve();
 
 
-async function initStorage() {
-
-  try {
-
-    db = await openDB();
-
-    const old = await new Promise((resolve, reject) => {
-
-      const request = db
-        .transaction(STORE_NAME, "readonly")
-        .objectStore(STORE_NAME)
-        .get("main");
-
-      request.onsuccess = () => resolve(request.result);
-
-      request.onerror = () => reject(request.error);
-
-    });
+apiKeyInput.value =
+  localStorage.getItem(KEY_STORAGE) || "";
 
 
-    if (old && old.value) {
+bufferInput.value =
+  localStorage.getItem(BUFFER_STORAGE) || "";
 
-      state = old.value;
-
-    } else {
-
-      try {
-
-        const legacy = JSON.parse(
-          localStorage.getItem("studio_state_v4")
-        );
-
-        if (legacy) state = legacy;
-
-      } catch {}
-
-    }
-
-  } catch (e) {
-
-    db = null;
-
-    try {
-
-      const old = localStorage.getItem("easyTalkBackup");
-
-      if (old) state = JSON.parse(old);
-
-    } catch {}
-
-  }
-
-
-  state.sentences ||= [];
-
-  state.chunks ||= [];
-
-  state.minutes ||= "";
-
-  state.pendingRaw ||= [];
-
-
-  state.sentences.forEach(s => {
-
-    s.id ||= String(Date.now()) + Math.random();
-
-    s.dst ||= "";
-
-    s.status ||= s.dst ? "완료" : "대기";
-
-    s.direction ||= "ko-en";
-
-  });
-
-
-  renderAll();
-
-}
-
-
-// ===================================
-// 자동 저장
-// ===================================
 
 function saveState() {
 
-  const snapshot =
-    JSON.parse(JSON.stringify(state));
+  try {
 
+    localStorage.setItem(
+      STATE_STORAGE,
+      JSON.stringify(state)
+    );
 
-  saveChain = saveChain.then(async () => {
+  } catch {
 
-    if (db) {
+    statusText.textContent =
+      "저장 공간이 부족합니다. 파일 저장을 진행해 주세요.";
 
-      await new Promise((resolve, reject) => {
-
-        const tx = db.transaction(
-          STORE_NAME,
-          "readwrite"
-        );
-
-        tx.objectStore(STORE_NAME).put({
-
-          id: "main",
-
-          value: snapshot
-
-        });
-
-        tx.oncomplete = resolve;
-
-        tx.onerror = () => reject(tx.error);
-
-      });
-
-    } else {
-
-      localStorage.setItem(
-        "easyTalkBackup",
-        JSON.stringify(snapshot)
-      );
-
-    }
-
-  }).catch(() => {
-
-    $("status").textContent =
-      "저장 공간 오류: JSON 백업이 필요합니다.";
-
-  });
-
-  return saveChain;
+  }
 
 }
 
 
-// ===================================
-// 화면 출력
-// ===================================
-
-function renderAll() {
-
-  const timeline = $("timeline");
-
-  timeline.innerHTML = "";
-
-
-  const visible = state.sentences.slice(-200);
-
-
-  visible.forEach(s => {
-
-    const card = document.createElement("div");
-
-    card.className = "sentence";
-
-
-    const time = document.createElement("div");
-
-    time.className = "time";
-
-    time.textContent = s.time;
-
-
-    const source = document.createElement("div");
-
-    source.className = "source";
-
-
-    const sourceLabel = document.createElement("b");
-
-    sourceLabel.textContent =
-      s.direction === "ko-en"
-        ? "🇰🇷 원문"
-        : "🇺🇸 원문";
-
-
-    const sourceText = document.createElement("div");
-
-    sourceText.textContent = s.src;
-
-
-    source.append(sourceLabel, sourceText);
-
-
-    const translation = document.createElement("div");
-
-    translation.className = "translation";
-
-
-    const targetLabel = document.createElement("b");
-
-    targetLabel.textContent =
-      s.direction === "ko-en"
-        ? "🇺🇸 번역"
-        : "🇰🇷 번역";
-
-
-    const targetText = document.createElement("div");
-
-    targetText.textContent =
-      s.dst ||
-      (s.status === "오류"
-        ? "번역 실패"
-        : "번역 중...");
-
-
-    if (!s.dst) {
-
-      targetText.className = "pending";
-
-    }
-
-
-    translation.append(targetLabel, targetText);
-
-
-    card.append(time, source, translation);
-
-    timeline.appendChild(card);
-
-  });
-
-
-  if (autoScroll) {
-
-    timeline.scrollTop = timeline.scrollHeight;
-
-  }
-
-
-  $("count").textContent =
-    `총 ${state.sentences.length}문장`;
-
-
-  $("chunks").innerHTML = "";
-
-
-  if (!state.chunks.length) {
-
-    $("chunks").textContent =
-      "정제 기록이 없습니다.";
-
-  } else {
-
-    state.chunks.forEach(c => {
-
-      const box = document.createElement("div");
-
-      box.className = "chunk";
-
-      box.textContent =
-        `[${c.range}] ${c.engine}\n\n${c.text}`;
-
-      $("chunks").appendChild(box);
-
-    });
-
-  }
-
-
-  $("minutes").value = state.minutes || "";
-
-}
-
-
-// ===================================
-// GOOGLE 번역
-// ===================================
-
-async function translateText(text, direction) {
-
-  const [src, dst] = direction.split("-");
-
-
-  const url =
-    "https://translate.googleapis.com/translate_a/single" +
-    "?client=gtx" +
-    "&sl=" + src +
-    "&tl=" + dst +
-    "&dt=t&q=" + encodeURIComponent(text);
-
-
-  const controller = new AbortController();
-
-  const timeout = setTimeout(
-    () => controller.abort(),
-    15000
-  );
-
+function saveBuffer() {
 
   try {
 
-    const response = await fetch(url, {
+    localStorage.setItem(
+      BUFFER_STORAGE,
+      bufferInput.value
+    );
 
+  } catch {}
+
+}
+
+
+bufferInput.addEventListener("input", saveBuffer);
+
+
+function escapeHtml(text) {
+
+  return String(text).replace(
+    /[&<>"']/g,
+    c => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#39;"
+    })[c]
+  );
+
+}
+
+
+function nowClock() {
+
+  return new Date().toLocaleTimeString(
+    "ko-KR",
+    { hour12:false }
+  );
+
+}
+
+
+function renderAll() {
+
+  sourceLog.innerHTML = state.sentences
+    .map(s => `
+      <div class="line-item">
+
+        <span class="line-time">
+          [${escapeHtml(s.time)}]
+        </span>
+
+        ${escapeHtml(s.src)}
+
+      </div>
+    `)
+    .join("");
+
+  targetLog.innerHTML = state.sentences
+    .map(s => `
+      <div class="line-item">
+
+        <span class="line-time">
+          [${escapeHtml(s.time)}]
+        </span>
+
+        ${escapeHtml(s.dst || "번역 대기 중")}
+
+      </div>
+    `)
+    .join("");
+
+  sourceLog.scrollTop = sourceLog.scrollHeight;
+
+  targetLog.scrollTop = targetLog.scrollHeight;
+
+  chunkLog.textContent = state.chunks
+    .map(c =>
+      `[${c.range}] (${c.engine})\n${c.text}`
+    )
+    .join("\n\n----------------------\n\n");
+
+  chunkLog.scrollTop = chunkLog.scrollHeight;
+
+  minutesBox.value = state.minutes;
+
+  chunkCount.textContent =
+    `문장 ${state.sentences.length}건 · 구간 ${state.chunks.length}건`;
+
+}
+
+
+renderAll();
+
+
+function fmtDuration(ms) {
+
+  const sec = Math.floor(ms / 1000);
+
+  const m = String(Math.floor(sec / 60)).padStart(2, "0");
+
+  const s = String(sec % 60).padStart(2, "0");
+
+  return `${m}:${s}`;
+
+}
+
+
+/* 파일명 기본값 */
+
+function defaultFilename() {
+
+  const d = new Date();
+
+  const date = [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("");
+
+  const time = [
+    String(d.getHours()).padStart(2,"0"),
+    String(d.getMinutes()).padStart(2,"0"),
+    String(d.getSeconds()).padStart(2,"0")
+  ].join("");
+
+  return `meeting_${date}_${time}`;
+
+}
+
+
+filenameInput.value = defaultFilename();
+
+
+/* API 키 저장 */
+
+saveKeyBtn.addEventListener("click", () => {
+
+  const key = apiKeyInput.value.trim();
+
+  if (key) {
+
+    localStorage.setItem(KEY_STORAGE, key);
+
+    statusText.textContent =
+      "Gemini API 키가 저장되었습니다.";
+
+  } else {
+
+    localStorage.removeItem(KEY_STORAGE);
+
+    statusText.textContent =
+      "API 키가 삭제되었습니다.";
+
+  }
+
+});
+
+
+/* 네트워크 요청 시간 제한 */
+
+async function fetchWithTimeout(url, options = {}, timeout = 30000) {
+
+  const controller = new AbortController();
+
+  const timer = setTimeout(
+    () => controller.abort(),
+    timeout
+  );
+
+  try {
+
+    return await fetch(url, {
+      ...options,
       signal: controller.signal
-
     });
-
-
-    if (!response.ok) {
-
-      throw new Error("번역 서버 오류");
-
-    }
-
-
-    const data = await response.json();
-
-
-    const result = data[0]
-      .map(item => item[0] || "")
-      .join("");
-
-
-    if (!result.trim()) {
-
-      throw new Error("번역 결과 없음");
-
-    }
-
-
-    return result.trim();
 
   } finally {
 
-    clearTimeout(timeout);
+    clearTimeout(timer);
 
   }
 
 }
 
 
-// ===================================
-// 문장 저장 및 번역
-// ===================================
-
-function addSentence(text) {
-
-  const clean = text.trim();
-
-  if (!clean) return;
-
-
-  const direction = $("direction").value;
-
-
-  const record = {
-
-    id: String(Date.now()) + Math.random(),
-
-    time: new Date().toLocaleTimeString("ko-KR"),
-
-    src: clean,
-
-    dst: "",
-
-    status: "대기",
-
-    direction
-
-  };
-
-
-  state.sentences.push(record);
-
-  state.pendingRaw.push(clean);
-
-
-  saveState();
-
-  renderAll();
-
-
-  translationChain = translationChain.then(async () => {
-
-    try {
-
-      record.dst = await translateText(
-        clean,
-        direction
-      );
-
-      record.status = "완료";
-
-    } catch (e) {
-
-      record.status = "오류";
-
-      record.dst =
-        "번역 실패 - 네트워크를 확인하세요.";
-
-    }
-
-
-    saveState();
-
-    renderAll();
-
-  });
-
-}
-
-
-// ===================================
-// GEMINI 3.5 FLASH-LITE
-// ===================================
+/* Gemini 3.5 Flash-Lite */
 
 async function callGemini(prompt) {
 
-  const apiKey = $("apiKey").value.trim();
-
+  const apiKey =
+    apiKeyInput.value.trim()
+    || localStorage.getItem(KEY_STORAGE);
 
   if (!apiKey) {
 
-    throw new Error(
-      "Gemini API 키가 없습니다."
-    );
+    throw new Error("Gemini API 키가 없습니다.");
 
   }
 
+  const url =
+    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
 
-  const response = await fetch(
-
-    `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-
+  const response = await fetchWithTimeout(
+    url,
     {
+      method:"POST",
 
-      method: "POST",
-
-      headers: {
-
-        "Content-Type": "application/json",
-
-        "x-goog-api-key": apiKey
-
+      headers:{
+        "Content-Type":"application/json",
+        "x-goog-api-key":apiKey
       },
 
-      body: JSON.stringify({
+      body:JSON.stringify({
 
-        contents: [{
+        contents:[
+          {
+            role:"user",
 
-          role: "user",
-
-          parts: [{
-
-            text: prompt
-
-          }]
-
-        }],
-
-        generationConfig: {
-
-          maxOutputTokens: 4096,
-
-          thinkingConfig: {
-
-            thinkingLevel: "MINIMAL"
-
+            parts:[
+              {
+                text:prompt
+              }
+            ]
           }
+        ],
 
+        generationConfig:{
+          maxOutputTokens:4096
         }
 
       })
 
-    }
-
+    },
+    60000
   );
-
 
   const data = await response.json();
 
-
   if (!response.ok) {
 
-    const message =
-      data.error?.message || "알 수 없는 오류";
-
-
-    throw new Error(
-
-      `Gemini API 오류 (${response.status}): ${message}`
-
+    const error = new Error(
+      data.error?.message || "Gemini 요청 실패"
     );
+
+    error.status = response.status;
+
+    throw error;
 
   }
 
-
-  const result = data.candidates?.[0]
-    ?.content?.parts
-    ?.map(p => p.text || "")
-    .join("")
-    .trim();
-
+  const result =
+    data.candidates?.[0]?.content?.parts
+      ?.map(p => p.text || "")
+      .join("")
+      .trim();
 
   if (!result) {
 
-    const reason =
-      data.promptFeedback?.blockReason ||
-      data.candidates?.[0]?.finishReason ||
-      "응답 없음";
-
-
-    throw new Error(
-      "Gemini 응답이 비어 있습니다: " + reason
-    );
+    throw new Error("Gemini 응답이 비어 있습니다.");
 
   }
-
 
   return result;
 
 }
 
 
-// ===================================
-// 10분 자동 정제
-// ===================================
+/* Google 번역 무료 엔드포인트 */
 
-function enqueueChunk(label) {
+async function translateSentenceGoogleFree(sentence) {
 
-  const raw =
-    state.pendingRaw.join("\n").trim();
+  const [src, dst] = directionEl.value.split("-");
 
+  const params = new URLSearchParams({
 
-  if (!raw) return chunkChain;
+    client:"gtx",
 
+    sl:src,
 
-  state.pendingRaw = [];
+    tl:dst,
 
-  saveState();
+    dt:"t",
 
-
-  chunkChain = chunkChain.then(async () => {
-
-    const prompt = `
-
-당신은 전문 한영 회의록 작성자입니다.
-
-다음 회의 내용을 정리하세요.
-
-중요 원칙:
-
-1. 원문의 의미를 바꾸지 마세요.
-2. 없는 내용을 만들어내지 마세요.
-3. 기술 용어와 숫자를 보존하세요.
-4. 중복 표현은 자연스럽게 정리하세요.
-5. 불확실한 내용은 추측하지 마세요.
-
-다음 형식으로 작성하세요.
-
-[교정 원문]
-
-발언 내용을 자연스럽게 교정
-
-[핵심 요약]
-
-중요한 내용 5개 이내
-
-[주요 결정사항]
-
-결정된 내용
-
-[추가 확인사항]
-
-확인이 필요한 내용
-
-[번역 스크립트]
-
-회의 내용의 반대 언어 번역
-
-회의 내용:
-
-${raw}
-
-`;
-
-
-    let result = raw;
-
-    let engine = "원문 백업";
-
-
-    if ($("apiKey").value.trim()) {
-
-      try {
-
-        result = await callGemini(prompt);
-
-        engine = "Gemini 3.5 Flash-Lite";
-
-      } catch (e) {
-
-        engine = "Gemini 오류 - 원문 보존";
-
-        result =
-          raw +
-          "\n\n[정제 오류]\n" +
-          e.message;
-
-      }
-
-    }
-
-
-    state.chunks.push({
-
-      range: label,
-
-      engine,
-
-      text: result
-
-    });
-
-
-    saveState();
-
-    renderAll();
+    q:sentence
 
   });
 
+  const url =
+    "https://translate.googleapis.com/translate_a/single?"
+    + params.toString();
 
-  return chunkChain;
+  const response = await fetchWithTimeout(
+    url,
+    {},
+    15000
+  );
+
+  if (!response.ok) {
+
+    throw new Error(
+      `번역 서버 오류 ${response.status}`
+    );
+
+  }
+
+  const data = await response.json();
+
+  const translated = Array.isArray(data?.[0])
+    ? data[0].map(item => item[0] || "").join("")
+    : "";
+
+  if (!translated.trim()) {
+
+    throw new Error("번역 결과가 없습니다.");
+
+  }
+
+  return translated.trim();
 
 }
 
 
-// ===================================
-// 최종 회의록
-// ===================================
+/* 실시간 문장 처리 */
 
-async function buildMinutes() {
+async function handleFinalSentence(sentence) {
 
-  await translationChain;
+  const clean = sentence.trim();
 
-  await chunkChain;
+  if (!clean) return;
 
+  bufferInput.value =
+    (bufferInput.value + "\n" + clean).trim();
 
-  $("status").textContent =
-    "최종 회의록 작성 중...";
+  saveBuffer();
 
+  const item = {
 
-  const script = state.sentences.map(s =>
+    time:nowClock(),
 
-    `[${s.time}]\n원문: ${s.src}\n번역: ${s.dst}`
+    src:clean,
 
-  ).join("\n\n");
+    dst:"번역 중..."
 
+  };
 
-  if (!$("apiKey").value.trim()) {
+  state.sentences.push(item);
 
-    state.minutes =
+  saveState();
 
-      "[Gemini API 키 없음 - 원문 및 번역 기록]\n\n" +
-
-      script;
-
-
-    await saveState();
-
-    renderAll();
-
-    return;
-
-  }
-
-
-  const prompt = `
-
-다음은 실제 회의에서 기록된 내용입니다.
-
-아래 형식으로 최종 회의록을 작성하세요.
-
-1. 회의 개요
-2. 핵심 내용 요약
-3. 주요 결정사항
-4. 담당자별 업무
-5. 일정 및 기한
-6. 추가 확인사항
-7. 전체 발언 스크립트
-
-주의사항:
-
-- 실제로 언급되지 않은 담당자를 만들지 마세요.
-- 실제로 언급되지 않은 기한을 만들지 마세요.
-- 숫자와 전문용어를 보존하세요.
-- 한국어로 작성하세요.
-- 불확실한 내용은 확인 필요로 표시하세요.
-
-회의 기록:
-
-${script.slice(-80000)}
-
-`;
-
+  renderAll();
 
   try {
 
-    state.minutes = await callGemini(prompt);
+    item.dst =
+      await translateSentenceGoogleFree(clean);
 
-    $("status").textContent =
-      "회의록 작성 완료";
+  } catch {
 
-  } catch (e) {
-
-    state.minutes =
-
-      "회의록 자동 생성 실패\n" +
-
-      e.message +
-
-      "\n\n" +
-
-      script;
-
-
-    $("status").textContent =
-      "회의록 생성 실패 - 원문은 보존되었습니다.";
+    item.dst =
+      "(번역 실패 - 원문은 저장됨)";
 
   }
 
-
-  await saveState();
+  saveState();
 
   renderAll();
 
 }
 
 
-// ===================================
-// 음성 인식
-// ===================================
+/* Google 번역 보조 처리 */
 
-function restartSTT(delay = restartDelay) {
+async function googleFallbackRecord(text) {
 
-  if (!running || !recognition) return;
+  const sentences = text
+    .split(/(?<=[.!?。？！])\s+|\n+/)
+    .map(s => s.trim())
+    .filter(Boolean);
 
+  const srcLines = [];
 
-  clearTimeout(restartTimer);
+  const dstLines = [];
 
+  for (const sentence of sentences) {
 
-  restartTimer = setTimeout(() => {
-
-    if (!running || recognizing) return;
-
+    srcLines.push("- " + sentence);
 
     try {
 
-      recognition.start();
+      const translated =
+        await translateSentenceGoogleFree(sentence);
+
+      dstLines.push("- " + translated);
 
     } catch {
 
-      restartDelay = Math.min(
-        restartDelay * 1.5,
-        10000
-      );
-
-      restartSTT(restartDelay);
+      dstLines.push("- (번역 실패)");
 
     }
 
-  }, delay);
+  }
+
+  return (
+    "[원문]\n"
+    + srcLines.join("\n")
+    + "\n\n[번역]\n"
+    + dstLines.join("\n")
+  );
 
 }
 
+
+/* 10분 구간 정제 */
+
+async function refineChunk(rawText, rangeLabel) {
+
+  const cleaned = rawText.trim();
+
+  if (!cleaned) return;
+
+  const apiKey =
+    apiKeyInput.value.trim()
+    || localStorage.getItem(KEY_STORAGE);
+
+  const [src, dst] = directionEl.value.split("-");
+
+  const tone =
+    toneEl.value === "business"
+      ? "비즈니스 및 회의체"
+      : "자연스러운 대화체";
+
+  statusText.textContent =
+    `${rangeLabel} 구간 정제 중...`;
+
+  try {
+
+    if (!apiKey) {
+
+      throw new Error("API 키 없음");
+
+    }
+
+    const prompt = [
+
+      "당신은 전문 회의 통역 기록 정제 전문가입니다.",
+
+      `번역 방향: ${src} → ${dst}`,
+
+      `문체: ${tone}`,
+
+      "다음 작업을 수행하세요.",
+
+      "1. 원문의 음성인식 오탈자와 문장부호를 교정합니다.",
+
+      "2. 원문의 의미를 임의로 변경하지 않습니다.",
+
+      "3. 핵심 내용을 2~5줄로 요약합니다.",
+
+      "4. 자연스럽고 정확한 번역문을 작성합니다.",
+
+      "5. 원문과 번역문을 명확하게 분리합니다.",
+
+      "6. 불확실한 내용은 임의로 만들어내지 않습니다.",
+
+      "",
+
+      "[교정 원문]",
+
+      "[핵심 요약]",
+
+      "[번역 스크립트]",
+
+      "",
+
+      cleaned
+
+    ].join("\n");
+
+    const result = await callGemini(prompt);
+
+    state.chunks.push({
+
+      range:rangeLabel,
+
+      engine:GEMINI_MODEL,
+
+      text:result
+
+    });
+
+    statusText.textContent =
+      `${rangeLabel} 정제 완료`;
+
+  } catch (error) {
+
+    let fallback;
+
+    try {
+
+      fallback =
+        await googleFallbackRecord(cleaned);
+
+    } catch {
+
+      fallback =
+        "[원문 보존]\n" + cleaned;
+
+    }
+
+    state.chunks.push({
+
+      range:rangeLabel,
+
+      engine:"Google 번역 보조 / 원문 보존",
+
+      text:
+        fallback
+        + "\n\n[정제 상태]\n"
+        + error.message
+
+    });
+
+    statusText.textContent =
+      `${rangeLabel} 정제 완료 (보조 번역 사용)`;
+
+  }
+
+  saveState();
+
+  renderAll();
+
+}
+
+
+/* 정제 작업 순서 보장 */
+
+function enqueueChunk(text, label) {
+
+  if (!text.trim()) {
+
+    return chunkQueue;
+
+  }
+
+  chunkQueue = chunkQueue.then(
+    () => refineChunk(text, label)
+  ).catch(error => {
+
+    statusText.textContent =
+      "구간 처리 오류: " + error.message;
+
+  });
+
+  return chunkQueue;
+
+}
+
+
+/* 최종 회의록 */
+
+async function buildFinalMinutes() {
+
+  const sourceFromChunks = state.chunks
+
+    .map((c, i) =>
+      `--- 구간 ${i+1} [${c.range}] ---\n${c.text}`
+    )
+
+    .join("\n\n");
+
+  const sourceFromSentences = state.sentences
+
+    .map(s =>
+      `[${s.time}] ${s.src}\n번역: ${s.dst}`
+    )
+
+    .join("\n\n");
+
+  const joined =
+    sourceFromChunks || sourceFromSentences;
+
+  if (!joined) {
+
+    statusText.textContent =
+      "저장된 회의 내용이 없습니다.";
+
+    return;
+
+  }
+
+  const apiKey =
+    apiKeyInput.value.trim()
+    || localStorage.getItem(KEY_STORAGE);
+
+  if (!apiKey) {
+
+    state.minutes =
+      "[Gemini API 키 없음]\n\n"
+      + joined;
+
+    saveState();
+
+    renderAll();
+
+    statusText.textContent =
+      "원문 및 번역 기록 저장 완료";
+
+    return;
+
+  }
+
+  statusText.textContent =
+    "최종 회의록 생성 중...";
+
+  const prompt = [
+
+    "당신은 전문 회의록 작성 전문가입니다.",
+
+    "다음 기록을 분석하여 회의록을 작성하세요.",
+
+    "",
+
+    "1. 전체 스크립트 정리",
+
+    "2. 회의 개요 및 핵심 요약",
+
+    "3. 주요 논의 사항",
+
+    "4. 주요 결정 사항",
+
+    "5. 실행해야 할 업무",
+
+    "6. 담당자 및 기한 (기록에 있는 경우만)",
+
+    "7. 추가 확인이 필요한 사항",
+
+    "",
+
+    "원문에 없는 사실이나 담당자, 기한을 임의로 만들지 마세요.",
+
+    "한국어로 작성하세요.",
+
+    "",
+
+    joined
+
+  ].join("\n");
+
+  try {
+
+    const result = await callGemini(prompt);
+
+    state.minutes =
+      `[사용 모델: ${GEMINI_MODEL}]\n\n`
+      + result;
+
+    statusText.textContent =
+      "회의록 생성 완료!";
+
+  } catch (error) {
+
+    state.minutes =
+      "[회의록 자동 생성 실패]\n"
+      + error.message
+      + "\n\n"
+      + joined;
+
+    statusText.textContent =
+      "회의록 생성 실패 - 원문 기록은 보존되었습니다.";
+
+  }
+
+  saveState();
+
+  renderAll();
+
+}
+
+
+/* 음성인식 */
+
+const SR =
+  window.SpeechRecognition
+  || window.webkitSpeechRecognition;
 
 if (SR) {
 
@@ -1303,97 +1245,84 @@ if (SR) {
 
   recognition.interimResults = true;
 
-
   recognition.onstart = () => {
 
-    recognizing = true;
+    isRecognizing = true;
 
-    restartDelay = 1000;
+    if (isRunning) {
 
-    $("status").textContent =
-      "🎤 음성 인식 중";
+      statusText.textContent =
+        "🎙️ 실시간 음성인식 중";
+
+    }
 
   };
 
 
   recognition.onresult = event => {
 
-    let interim = "";
-
-
     for (
-
       let i = event.resultIndex;
-
       i < event.results.length;
-
       i++
-
     ) {
 
-      const text =
-        event.results[i][0].transcript.trim();
+      if (event.results[i].isFinal) {
 
+        const sentence =
+          event.results[i][0].transcript.trim();
 
-      if (event.results[i].isFinal && text) {
+        if (sentence) {
 
-        addSentence(text);
+          translationQueue =
+            translationQueue.then(
+              () => handleFinalSentence(sentence)
+            ).catch(error => {
 
-      } else {
+              statusText.textContent =
+                "문장 처리 오류: " + error.message;
 
-        interim += text + " ";
+            });
+
+        }
 
       }
 
     }
-
-
-    $("interim").textContent =
-      interim || "발언을 기다리는 중...";
 
   };
 
 
   recognition.onerror = event => {
 
-    recognizing = false;
+    isRecognizing = false;
 
+    const code = event.error;
 
     if (
-
-      event.error === "not-allowed" ||
-
-      event.error === "service-not-allowed"
-
+      code === "not-allowed"
+      || code === "service-not-allowed"
     ) {
 
-      running = false;
+      isRunning = false;
 
-      $("startBtn").disabled = false;
+      startBtn.disabled = false;
 
-      $("stopBtn").disabled = true;
+      stopBtn.disabled = true;
 
-      $("status").textContent =
-        "마이크 권한을 허용해야 합니다.";
+      statusText.textContent =
+        "마이크 권한이 차단되었습니다.";
 
       return;
 
     }
 
+    if (isRunning) {
 
-    if (running) {
+      statusText.textContent =
+        `음성인식 일시 중단 (${code}) - 재시작 중`;
 
-      $("status").textContent =
-        "음성인식 재연결 중: " + event.error;
-
-
-      restartDelay = Math.min(
-        restartDelay * 1.5,
-        10000
-      );
-
-
-      restartSTT(restartDelay);
+      scheduleSTTRestart(500);
 
     }
 
@@ -1402,59 +1331,62 @@ if (SR) {
 
   recognition.onend = () => {
 
-    recognizing = false;
+    isRecognizing = false;
 
-    if (running) {
+    if (isRunning) {
 
-      restartSTT();
+      scheduleSTTRestart(300);
 
     }
 
   };
 
+} else {
+
+  statusText.textContent =
+    "현재 브라우저에서 음성인식을 지원하지 않습니다.";
+
+  startBtn.disabled = true;
+
 }
 
 
-// ===================================
-// 통역 시작
-// ===================================
+/* 음성인식 자동 재시작 */
 
-$("startBtn").onclick = async () => {
+function scheduleSTTRestart(delay = 300) {
 
-  if (!recognition) {
+  if (!isRunning || !recognition) return;
 
-    $("status").textContent =
-      "이 브라우저는 음성인식을 지원하지 않습니다.";
+  clearTimeout(restartTimer);
 
-    return;
+  restartTimer = setTimeout(() => {
 
-  }
+    if (!isRunning || isRecognizing) return;
 
+    const [src] = directionEl.value.split("-");
 
-  running = true;
+    recognition.lang =
+      src === "ko" ? "ko-KR" : "en-US";
 
-  startTime = Date.now();
+    try {
 
-  lastChunkTime = startTime;
+      recognition.start();
 
+    } catch {}
 
-  $("startBtn").disabled = true;
+  }, delay);
 
-  $("stopBtn").disabled = false;
-
-  $("direction").disabled = true;
+}
 
 
-  const source =
-    $("direction").value.split("-")[0];
+function startSTT() {
 
+  if (!recognition) return;
+
+  const [src] = directionEl.value.split("-");
 
   recognition.lang =
-    source === "ko" ? "ko-KR" : "en-US";
-
-
-  restartDelay = 1000;
-
+    src === "ko" ? "ko-KR" : "en-US";
 
   try {
 
@@ -1462,73 +1394,18 @@ $("startBtn").onclick = async () => {
 
   } catch {
 
-    restartSTT();
+    scheduleSTTRestart(500);
 
   }
 
-
-  timer = setInterval(() => {
-
-    const now = Date.now();
-
-    const elapsed = now - startTime;
-
-    const remaining = Math.max(
-
-      0,
-
-      CHUNK_TIME - (now - lastChunkTime)
-
-    );
+}
 
 
-    const h = Math.floor(elapsed / 3600000);
-
-    const m = Math.floor(
-      (elapsed % 3600000) / 60000
-    );
-
-    const s = Math.floor(
-      (elapsed % 60000) / 1000
-    );
-
-
-    $("timer").textContent =
-
-      `경과 시간: ${String(h).padStart(2,"0")}:` +
-
-      `${String(m).padStart(2,"0")}:` +
-
-      `${String(s).padStart(2,"0")}` +
-
-      ` / 다음 정제: ${Math.ceil(remaining / 60000)}분`;
-
-
-    if (now - lastChunkTime >= CHUNK_TIME) {
-
-      lastChunkTime = now;
-
-      enqueueChunk("10분 자동 정제");
-
-    }
-
-  }, 1000);
-
-};
-
-
-// ===================================
-// 통역 종료
-// ===================================
-
-$("stopBtn").onclick = async () => {
-
-  running = false;
-
-  clearInterval(timer);
+function stopSTT() {
 
   clearTimeout(restartTimer);
 
+  restartTimer = null;
 
   if (recognition) {
 
@@ -1540,405 +1417,388 @@ $("stopBtn").onclick = async () => {
 
   }
 
-
-  recognizing = false;
-
-
-  $("startBtn").disabled = false;
-
-  $("stopBtn").disabled = true;
-
-  $("direction").disabled = false;
+}
 
 
-  $("status").textContent =
-    "마지막 번역 및 회의록 처리 중...";
+/* 화면 유지 */
 
-
-  await translationChain;
-
-
-  await enqueueChunk("종료 구간");
-
-
-  await chunkChain;
-
-
-  await buildMinutes();
-
-
-  $("status").textContent =
-    "✅ 회의 종료 및 저장 완료";
-
-};
-
-
-// ===================================
-// 수동 텍스트 입력
-// ===================================
-
-$("addText").onclick = () => {
-
-  const text = $("manualText").value.trim();
-
-  if (!text) return;
-
-
-  const sentences = text
-
-    .split(/(?<=[.!?。？！])\s+|\n+/)
-
-    .map(s => s.trim())
-
-    .filter(Boolean);
-
-
-  sentences.forEach(addSentence);
-
-
-  $("manualText").value = "";
-
-
-  $("status").textContent =
-    "수동 텍스트 번역 및 저장 중";
-
-};
-
-
-// ===================================
-// 화면 유지
-// ===================================
-
-$("wakeBtn").onclick = async () => {
+wakeLockBtn.addEventListener("click", async () => {
 
   try {
 
-    if (!wakeLock) {
+    if (!keepAwake) {
+
+      if (!("wakeLock" in navigator)) {
+
+        throw new Error();
+
+      }
 
       wakeLock =
         await navigator.wakeLock.request("screen");
 
+      keepAwake = true;
 
-      $("wakeBtn").textContent =
-        "💡 화면 유지 ON";
-
+      wakeLockBtn.textContent =
+        "💡 화면유지 ON";
 
       wakeLock.addEventListener("release", () => {
 
         wakeLock = null;
 
-        $("wakeBtn").textContent =
-          "💡 화면 유지 OFF";
+        if (!keepAwake) {
+
+          wakeLockBtn.textContent =
+            "💡 화면유지 OFF";
+
+        }
 
       });
 
     } else {
 
-      await wakeLock.release();
+      keepAwake = false;
 
-      wakeLock = null;
+      if (wakeLock) {
+
+        await wakeLock.release();
+
+        wakeLock = null;
+
+      }
+
+      wakeLockBtn.textContent =
+        "💡 화면유지 OFF";
 
     }
 
   } catch {
 
-    $("status").textContent =
+    statusText.textContent =
       "화면 유지 기능을 사용할 수 없습니다.";
 
   }
 
-};
+});
 
-
-// ===================================
-// 화면 복귀 시 재연결
-// ===================================
 
 document.addEventListener(
   "visibilitychange",
   async () => {
 
     if (
-
-      document.visibilityState === "visible" &&
-
-      running &&
-
-      !recognizing
-
+      document.visibilityState === "visible"
+      && isRunning
+      && !isRecognizing
     ) {
 
-      restartSTT(500);
+      scheduleSTTRestart(300);
 
+    }
 
-      if (!wakeLock && "wakeLock" in navigator) {
+    if (
+      document.visibilityState === "visible"
+      && keepAwake
+      && !wakeLock
+      && "wakeLock" in navigator
+    ) {
 
-        try {
+      try {
 
-          wakeLock =
-            await navigator.wakeLock.request("screen");
+        wakeLock =
+          await navigator.wakeLock.request("screen");
 
-        } catch {}
-
-      }
+      } catch {}
 
     }
 
   }
-
 );
 
 
-// ===================================
-// 글자 크기 조절
-// ===================================
+/* 시작 버튼 */
 
-function updateFont() {
+startBtn.addEventListener("click", () => {
 
-  document.documentElement.style.setProperty(
+  if (!recognition) return;
 
-    "--fontSize",
+  isRunning = true;
 
-    fontSize + "px"
+  sessionStartMs = Date.now();
 
-  );
+  lastChunkMs = sessionStartMs;
 
-}
+  startBtn.disabled = true;
 
+  stopBtn.disabled = false;
 
-$("fontUp").onclick = () => {
+  clearBtn.disabled = true;
 
-  fontSize = Math.min(fontSize + 2, 30);
+  directionEl.disabled = true;
 
-  updateFont();
+  statusText.textContent =
+    "회의 시작 - 실시간 통역 및 10분 단위 정제 중";
 
-};
+  startSTT();
 
 
-$("fontDown").onclick = () => {
+  tickTimer = setInterval(() => {
 
-  fontSize = Math.max(fontSize - 2, 12);
+    const now = Date.now();
 
-  updateFont();
+    const elapsed =
+      now - sessionStartMs;
 
-};
+    const remain =
+      Math.max(
+        0,
+        CHUNK_MS - (now - lastChunkMs)
+      );
 
+    timerInfo.textContent =
+      `경과 ${fmtDuration(elapsed)} / 다음 정제 ${fmtDuration(remain)}`;
 
-// ===================================
-// 자동 스크롤
-// ===================================
 
-$("scrollBtn").onclick = () => {
+    if (now - lastChunkMs >= CHUNK_MS) {
 
-  autoScroll = !autoScroll;
+      const snapshot =
+        bufferInput.value;
 
+      bufferInput.value = "";
 
-  $("scrollBtn").textContent =
+      saveBuffer();
 
-    autoScroll
+      lastChunkMs = now;
 
-      ? "자동 스크롤 ON"
+      const label =
+        nowClock() + " (10분 구간)";
 
-      : "자동 스크롤 OFF";
+      enqueueChunk(snapshot, label);
 
-};
+    }
 
+  }, 1000);
 
-// ===================================
-// API 키 보기
-// ===================================
+});
 
-$("showKey").onclick = () => {
 
-  $("apiKey").type =
+/* 종료 버튼 */
 
-    $("apiKey").type === "password"
+stopBtn.addEventListener("click", async () => {
 
-      ? "text"
+  isRunning = false;
 
-      : "password";
+  clearInterval(tickTimer);
 
-};
+  tickTimer = null;
 
+  stopSTT();
 
-// ===================================
-// TXT 저장
-// ===================================
+  startBtn.disabled = false;
 
-$("exportTxt").onclick = () => {
+  stopBtn.disabled = true;
 
-  const source = state.sentences.map(s =>
+  clearBtn.disabled = false;
 
-    `[${s.time}] ${s.src}`
+  directionEl.disabled = false;
 
-  ).join("\n");
+  statusText.textContent =
+    "남은 문장 처리 중...";
 
+  /* 대기 중인 번역 작업 완료 대기 */
 
-  const target = state.sentences.map(s =>
+  await translationQueue;
 
-    `[${s.time}] ${s.dst}`
+  const leftover =
+    bufferInput.value;
 
-  ).join("\n");
+  bufferInput.value = "";
 
+  saveBuffer();
 
-  const chunks = state.chunks.map(c =>
+  if (leftover.trim()) {
 
-    `[${c.range}]\n${c.text}`
+    enqueueChunk(
+      leftover,
+      nowClock() + " (종료 구간)"
+    );
 
-  ).join("\n\n");
+  }
 
+  /* 모든 구간 정제 완료 대기 */
 
-  const content = `
+  await chunkQueue;
 
-EASY TALK 회의 기록
+  await buildFinalMinutes();
 
+});
 
-[원문]
 
-${source}
+/* 파일 저장 */
 
+exportBtn.addEventListener("click", () => {
 
-[번역]
+  let filename =
+    filenameInput.value.trim();
 
-${target}
+  if (!filename) {
 
+    filename = defaultFilename();
 
-[10분 정제 기록]
+  }
 
-${chunks}
+  filename = filename
 
+    .replace(/[\\/:*?"<>|]/g, "_")
 
-[최종 회의록]
+    .replace(/\.txt$/i, "")
 
-${state.minutes}
+    .trim();
 
-`;
+  if (!filename) {
 
+    filename = defaultFilename();
 
-  downloadFile(
+  }
 
-    content,
+  const srcText =
+    state.sentences
 
-    "easy_talk_meeting.txt",
+      .map(s =>
+        `[${s.time}] ${s.src}`
+      )
 
-    "text/plain;charset=utf-8"
+      .join("\n");
 
-  );
 
-};
+  const dstText =
+    state.sentences
 
+      .map(s =>
+        `[${s.time}] ${s.dst}`
+      )
 
-// ===================================
-// JSON 백업
-// ===================================
+      .join("\n");
 
-$("exportJson").onclick = () => {
 
-  downloadFile(
+  const body = [
 
-    JSON.stringify(state, null, 2),
+    "================================",
 
-    "easy_talk_backup.json",
+    "실시간 통역 회의록",
 
-    "application/json"
+    "================================",
 
-  );
+    "",
 
-};
+    "[원문 문장 로그]",
 
+    srcText,
 
-function downloadFile(content, name, type) {
+    "",
+
+    "[번역 문장 로그]",
+
+    dstText,
+
+    "",
+
+    "[10분 단위 자동 정제 기록]",
+
+    chunkLog.textContent,
+
+    "",
+
+    "[최종 스크립트 및 회의록]",
+
+    minutesBox.value
+
+  ].join("\n");
+
 
   const blob = new Blob(
 
-    ["\uFEFF" + content],
+    ["\uFEFF", body],
 
-    { type }
+    {
+      type:"text/plain;charset=utf-8"
+    }
 
   );
 
 
-  const url = URL.createObjectURL(blob);
+  const url =
+    URL.createObjectURL(blob);
 
-
-  const a = document.createElement("a");
+  const a =
+    document.createElement("a");
 
   a.href = url;
 
-  a.download = name;
+  a.download =
+    filename + ".txt";
+
+  document.body.appendChild(a);
 
   a.click();
 
+  a.remove();
 
-  setTimeout(
+  setTimeout(() => {
 
-    () => URL.revokeObjectURL(url),
+    URL.revokeObjectURL(url);
 
-    1000
-
-  );
-
-}
+  }, 2000);
 
 
-// ===================================
-// 전체 초기화
-// ===================================
+  statusText.textContent =
+    `${filename}.txt 저장을 요청했습니다.`;
 
-$("clearBtn").onclick = async () => {
-
-  if (!confirm("모든 회의 기록을 삭제하시겠습니까?")) {
-
-    return;
-
-  }
+});
 
 
-  if (running) {
+/* 초기화 */
 
-    $("status").textContent =
-      "먼저 통역을 종료하세요.";
+clearBtn.addEventListener("click", () => {
+
+  if (
+    !confirm(
+      "저장된 회의 기록을 모두 초기화하시겠습니까?"
+    )
+  ) {
 
     return;
 
   }
-
-
-  await saveChain;
-
 
   state = {
 
-    sentences: [],
+    sentences:[],
 
-    chunks: [],
+    chunks:[],
 
-    minutes: "",
-
-    pendingRaw: []
+    minutes:""
 
   };
 
+  bufferInput.value = "";
 
-  await saveState();
+  saveBuffer();
+
+  saveState();
 
   renderAll();
 
+  timerInfo.textContent =
+    "경과 00:00 / 다음 정제 10:00";
 
-  $("status").textContent =
+  statusText.textContent =
     "기록이 초기화되었습니다.";
 
-};
+});
 
-
-// ===================================
-// 프로그램 실행
-// ===================================
-
-initStorage();
 
 </script>
 
 </body>
-
 </html>
