@@ -133,12 +133,10 @@ button:disabled {
 }
 
 @media (min-width: 640px) {
-
   .split-grid {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-
 }
 
 /* 로그 패널 */
@@ -165,25 +163,16 @@ button:disabled {
   color: white;
 }
 
-/*
-  핵심 수정:
-  고정 높이 제거
-  내용에 따라 자동 확장
-  최대 높이 도달 시 내부 스크롤
-*/
+/* 로그 박스 */
 
 .box {
   min-height: 55px;
   max-height: 190px;
   height: auto;
-
   overflow-y: auto;
-
   padding: 7px 10px;
-
   font-size: 14px;
   line-height: 1.35;
-
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -202,13 +191,9 @@ button:disabled {
 
 .line-item {
   display: block;
-
   padding: 4px 0;
-
   line-height: 1.35;
-
   border-bottom: 1px solid rgba(255,255,255,.12);
-
   overflow-wrap: anywhere;
 }
 
@@ -220,13 +205,9 @@ button:disabled {
 
 .line-time {
   display: inline;
-
   color: #94a9c2;
-
   font-size: 11px;
-
   margin-right: 5px;
-
   white-space: nowrap;
 }
 
@@ -234,23 +215,16 @@ button:disabled {
 
 .live-item {
   display: block;
-
   padding: 4px 0;
-
   color: #facc15;
-
   font-size: 14px;
-
   line-height: 1.35;
-
   overflow-wrap: anywhere;
 }
 
 .live-item .line-time {
   color: #94a9c2;
 }
-
-/* 실시간 표시 점 */
 
 .live-dot {
   color: #facc15;
@@ -262,11 +236,8 @@ button:disabled {
 textarea {
   width: 100%;
   padding: 10px;
-
   line-height: 1.4;
-
   resize: vertical;
-
   font-size: 14px;
 }
 
@@ -294,16 +265,36 @@ textarea {
   min-height: 180px;
 }
 
+/* 파일명 입력 */
+
+.filename-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 10px;
+}
+
+.filename-row input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  background: #fff;
+}
+
+.filename-extension {
+  font-size: 14px;
+  color: #64748b;
+  white-space: nowrap;
+}
+
 /* 하단 정보 */
 
 .meta {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
-
   font-size: 12px;
   color: #64748b;
-
   margin-top: 10px;
   gap: 5px;
 }
@@ -351,7 +342,6 @@ textarea {
 
 <h2>🎙️ 실시간 통역 · 회의록 스튜디오</h2>
 
-
 <!-- API 설정 -->
 
 <div class="label">Gemini API 설정</div>
@@ -374,7 +364,6 @@ textarea {
 API 키는 현재 브라우저에 저장됩니다.
 공개 저장소에 API 키를 입력하지 마세요.
 </div>
-
 
 <!-- 통역 설정 -->
 
@@ -404,7 +393,6 @@ API 키는 현재 브라우저에 저장됩니다.
 
 </div>
 
-
 <!-- 시작 / 종료 -->
 
 <div class="row start-row">
@@ -428,18 +416,13 @@ API 키는 현재 브라우저에 저장됩니다.
 
 </div>
 
-
 <div class="status" id="statusText">
 대기 중입니다.
 </div>
 
-
 <!-- 원문 / 번역 -->
 
 <div class="split-grid">
-
-
-<!-- 원문 -->
 
 <section class="log-panel">
 
@@ -447,15 +430,9 @@ API 키는 현재 브라우저에 저장됩니다.
 📝 원문 실시간 음성인식
 </div>
 
-<div
-  id="sourceLog"
-  class="box source-box"
-></div>
+<div id="sourceLog" class="box source-box"></div>
 
 </section>
-
-
-<!-- 번역 -->
 
 <section class="log-panel">
 
@@ -463,21 +440,16 @@ API 키는 현재 브라우저에 저장됩니다.
 🌐 번역 문장
 </div>
 
-<div
-  id="targetLog"
-  class="box target-box"
-></div>
+<div id="targetLog" class="box target-box"></div>
 
 </section>
 
 </div>
 
-
 <div class="hint" style="margin-top:7px;">
 🟡 노란색 글씨는 실시간 인식 중인 원문입니다.
 문장이 확정되면 일반 원문 로그로 이동합니다.
 </div>
-
 
 <!-- 수동 입력 -->
 
@@ -491,18 +463,13 @@ API 키는 현재 브라우저에 저장됩니다.
   placeholder="실시간 인식 내용이 누적됩니다. 필요하면 텍스트를 직접 붙여넣을 수 있습니다."
 ></textarea>
 
-
 <!-- 10분 정제 -->
 
 <div class="label">
 10분 단위 자동 정제 기록
 </div>
 
-<div
-  id="chunkLog"
-  class="box chunk-box"
-></div>
-
+<div id="chunkLog" class="box chunk-box"></div>
 
 <!-- 최종 회의록 -->
 
@@ -518,6 +485,29 @@ API 키는 현재 브라우저에 저장됩니다.
   placeholder="회의 종료 후 최종 회의록이 생성됩니다."
 ></textarea>
 
+<!-- 파일명 직접 입력 : 신규 추가 -->
+
+<div class="label">
+💾 저장할 파일명
+</div>
+
+<div class="filename-row">
+
+<input
+  type="text"
+  id="filenameInput"
+  placeholder="파일명을 입력하세요"
+  autocomplete="off"
+/>
+
+<span class="filename-extension">.txt</span>
+
+</div>
+
+<div class="hint">
+저장할 파일명을 자유롭게 변경할 수 있습니다.
+확장자 .txt는 자동으로 추가됩니다.
+</div>
 
 <!-- 파일 저장 -->
 
@@ -540,7 +530,6 @@ API 키는 현재 브라우저에 저장됩니다.
 
 </div>
 
-
 <div class="meta">
 
 <span id="timerInfo">
@@ -554,7 +543,6 @@ API 키는 현재 브라우저에 저장됩니다.
 </div>
 
 </div>
-
 
 <script>
 
@@ -572,43 +560,57 @@ const STATE_STORAGE = "studio_state_v4";
 
 const BUFFER_STORAGE = "studio_buffer_v5";
 
-
 const $ = id => document.getElementById(id);
 
 
 const apiKeyInput = $("apiKeyInput");
-
 const directionEl = $("direction");
-
 const toneEl = $("tone");
-
 const startBtn = $("startBtn");
-
 const stopBtn = $("stopBtn");
-
 const statusText = $("statusText");
-
 const sourceLog = $("sourceLog");
-
 const targetLog = $("targetLog");
-
 const bufferInput = $("bufferInput");
-
 const chunkLog = $("chunkLog");
-
 const minutesBox = $("minutesBox");
-
 const exportBtn = $("exportBtn");
-
 const clearBtn = $("clearBtn");
-
 const timerInfo = $("timerInfo");
-
 const chunkCount = $("chunkCount");
-
 const wakeLockBtn = $("wakeLockBtn");
-
 const saveKeyBtn = $("saveKeyBtn");
+
+/* 신규 파일명 입력 요소 */
+
+const filenameInput = $("filenameInput");
+
+
+/* ===================================
+   기본 파일명 생성
+=================================== */
+
+function getDefaultFilename() {
+
+  const date = new Date();
+
+  const year = date.getFullYear();
+
+  const month = String(
+    date.getMonth() + 1
+  ).padStart(2, "0");
+
+  const day = String(
+    date.getDate()
+  ).padStart(2, "0");
+
+  return `meeting_${year}${month}${day}`;
+
+}
+
+/* 페이지 시작 시 기본 파일명 자동 입력 */
+
+filenameInput.value = getDefaultFilename();
 
 
 /* ===================================
@@ -777,8 +779,6 @@ function fmtDuration(ms) {
 
 function renderAll() {
 
-  /* 확정 원문 */
-
   let sourceHTML = state.sentences
 
     .map(s => `
@@ -799,8 +799,6 @@ function renderAll() {
 
     .join("");
 
-
-  /* 실시간 인식 중인 문장 */
 
   if (interimTranscript.trim()) {
 
@@ -827,8 +825,6 @@ function renderAll() {
     sourceHTML || "음성인식 대기 중...";
 
 
-  /* 번역 로그 */
-
   targetLog.innerHTML = state.sentences
 
     .map(s => `
@@ -848,8 +844,6 @@ function renderAll() {
     .join("") || "번역 대기 중...";
 
 
-  /* 자동 정제 기록 */
-
   chunkLog.textContent = state.chunks
 
     .map(c =>
@@ -866,8 +860,6 @@ function renderAll() {
   chunkCount.textContent =
     `문장 ${state.sentences.length}건 · 구간 ${state.chunks.length}건`;
 
-
-  /* 자동 스크롤 */
 
   sourceLog.scrollTop =
     sourceLog.scrollHeight;
@@ -1346,8 +1338,6 @@ async function handleFinalSentence(sentence) {
   if (!clean) return;
 
 
-  /* 버퍼에 즉시 저장 */
-
   bufferInput.value = (
 
     bufferInput.value
@@ -1359,8 +1349,6 @@ async function handleFinalSentence(sentence) {
 
   saveBuffer();
 
-
-  /* 원문은 번역을 기다리지 않고 즉시 표시 */
 
   const item = {
 
@@ -1380,8 +1368,6 @@ async function handleFinalSentence(sentence) {
 
   renderAll();
 
-
-  /* 번역 실행 */
 
   try {
 
@@ -1823,8 +1809,6 @@ if (SR) {
   recognition.interimResults = true;
 
 
-  /* 음성인식 시작 */
-
   recognition.onstart = () => {
 
     isRecognizing = true;
@@ -1839,10 +1823,6 @@ if (SR) {
 
   };
 
-
-  /* =================================
-     실시간 텍스트 표시 핵심
-  ================================= */
 
   recognition.onresult = event => {
 
@@ -1886,21 +1866,11 @@ if (SR) {
     }
 
 
-    /*
-      문장이 확정되지 않은 동안
-      노란색 글씨로 실시간 표시
-    */
-
     interimTranscript = interim.trim();
 
 
     renderAll();
 
-
-    /*
-      문장 확정 후
-      원문 저장 및 번역 처리
-    */
 
     for (const sentence of finalSentences) {
 
@@ -1921,8 +1891,6 @@ if (SR) {
 
   };
 
-
-  /* 오류 처리 */
 
   recognition.onerror = event => {
 
@@ -1964,8 +1932,6 @@ if (SR) {
 
   };
 
-
-  /* 음성인식 종료 후 자동 재시작 */
 
   recognition.onend = () => {
 
@@ -2271,8 +2237,6 @@ startBtn.addEventListener("click", () => {
       `경과 ${fmtDuration(elapsed)} / 다음 정제 ${fmtDuration(remain)}`;
 
 
-    /* 10분마다 정제 */
-
     if (now - lastChunkMs >= CHUNK_MS) {
 
       const snapshot =
@@ -2330,21 +2294,13 @@ stopBtn.addEventListener("click", async () => {
     "음성인식 및 대기 중인 문장 처리 완료 대기 중...";
 
 
-  /*
-    마지막 음성인식 결과가 전달될 시간을 확보
-  */
-
   await new Promise(resolve =>
     setTimeout(resolve, 400)
   );
 
 
-  /* 번역 대기 작업 완료 */
-
   await translationQueue;
 
-
-  /* 마지막 남은 구간 */
 
   const leftover =
     bufferInput.value;
@@ -2368,12 +2324,8 @@ stopBtn.addEventListener("click", async () => {
   }
 
 
-  /* 모든 정제 작업 완료 대기 */
-
   await chunkQueue;
 
-
-  /* 최종 회의록 */
 
   await buildFinalMinutes();
 
@@ -2386,9 +2338,57 @@ stopBtn.addEventListener("click", async () => {
 
 /* ===================================
    파일 저장
+   ★ 파일명 직접 변경 기능 추가
 =================================== */
 
 exportBtn.addEventListener("click", () => {
+
+  /* 입력한 파일명 가져오기 */
+
+  let filename =
+    filenameInput.value.trim();
+
+
+  /* 파일명이 비어 있으면 기본 날짜 사용 */
+
+  if (!filename) {
+
+    filename = getDefaultFilename();
+
+  }
+
+
+  /* 파일명에 사용할 수 없는 특수문자 제거 */
+
+  filename = filename.replace(
+    /[\\/:*?"<>|]/g,
+    "_"
+  );
+
+
+  /* 앞뒤 공백 및 마침표 제거 */
+
+  filename = filename.trim().replace(/^\.+|\.+$/g, "");
+
+
+  /* 파일명이 최종적으로 비어 있으면 기본 이름 사용 */
+
+  if (!filename) {
+
+    filename = getDefaultFilename();
+
+  }
+
+
+  /* 기존 .txt 확장자 중복 방지 */
+
+  filename = filename.replace(/\.txt$/i, "");
+
+
+  /* 최종 확장자 추가 */
+
+  filename += ".txt";
+
 
   const srcText = state.sentences
 
@@ -2436,6 +2436,12 @@ exportBtn.addEventListener("click", () => {
 
     "",
 
+    "[현재 구간 발화 / 수동 입력]",
+
+    bufferInput.value,
+
+    "",
+
     "[최종 스크립트 및 회의록]",
 
     minutesBox.value
@@ -2464,22 +2470,7 @@ exportBtn.addEventListener("click", () => {
 
   a.href = url;
 
-
-  const date = new Date();
-
-  const filename = [
-
-    date.getFullYear(),
-
-    String(date.getMonth() + 1).padStart(2, "0"),
-
-    String(date.getDate()).padStart(2, "0")
-
-  ].join("");
-
-
-  a.download =
-    `meeting_${filename}.txt`;
+  a.download = filename;
 
 
   document.body.appendChild(a);
@@ -2497,7 +2488,7 @@ exportBtn.addEventListener("click", () => {
 
 
   statusText.textContent =
-    "회의록 TXT 파일 저장을 요청했습니다.";
+    `"${filename}" 파일 저장을 요청했습니다.`;
 
 });
 
