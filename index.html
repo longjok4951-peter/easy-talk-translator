@@ -149,134 +149,77 @@ button:disabled {
   margin: 0 0 9px;
 }
 
-/* 모바일에서는 위아래 배치 */
-
 .split-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 15px;
 }
 
-/* 넓은 화면에서는 좌우 배치 */
-
 @media(min-width:800px) {
-
   .split-grid {
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
-
 }
-
-/* 로그 박스 */
 
 .box {
   min-height: 120px;
   max-height: 360px;
-
   overflow-y: auto;
-
   padding: 5px 15px 8px;
-
   font-size: 15px;
-
   line-height: 1.55;
-
   white-space: normal;
-
   overflow-wrap: anywhere;
-
   border-radius: 15px;
+  -webkit-overflow-scrolling: touch;
 }
-
-/* 원문 */
 
 .source-box {
   background: #101b31;
   color: #f1f5f9;
 }
 
-/* 번역문 */
-
 .target-box {
   background: #07364e;
   color: #e0f7ff;
 }
 
-/*
-  핵심:
-  원문과 번역문 동일한 여백
-  동일한 줄간격
-  동일한 문장 구분선
-*/
-
 .line-item {
-
   display: block;
-
   padding: 12px 0;
-
   line-height: 1.55;
-
-  border-bottom:
-    1px solid rgba(255,255,255,.15);
-
+  border-bottom: 1px solid rgba(255,255,255,.15);
   overflow-wrap: anywhere;
-
 }
 
 .line-item:last-child {
   border-bottom: none;
 }
 
-/* 시간 표시 */
-
 .line-time {
-
   display: inline-block;
-
   vertical-align: top;
-
   color: #94a9c2;
-
   font-size: 14px;
-
   line-height: 1.55;
-
   margin-right: 10px;
-
   white-space: nowrap;
-
 }
-
-/* 문장 */
 
 .line-text {
-
   display: inline;
-
   line-height: 1.55;
-
   overflow-wrap: anywhere;
-
 }
 
-/* 실시간 임시 인식 */
-
 .live-item {
-
   display: block;
-
   padding: 12px 0;
-
   color: #facc15;
-
   font-size: 15px;
-
   line-height: 1.55;
-
   overflow-wrap: anywhere;
-
 }
 
 .live-item .line-time {
@@ -311,15 +254,46 @@ textarea {
   background: #fff;
 }
 
+/* =================================
+   10분 단위 AI 정제 기록
+   ★ 스크롤 수정 부분 ★
+================================= */
+
 .chunk-box {
+
   background: #e8eef6;
   color: #172033;
+
   border-radius: 11px;
+
   min-height: 100px;
+
   max-height: 260px;
+
   padding: 12px;
+
   white-space: pre-wrap;
+
   overflow-wrap: anywhere;
+
+  /* 핵심 수정 */
+  overflow-y: auto;
+
+  overflow-x: hidden;
+
+  /* 모바일 터치 스크롤 */
+  -webkit-overflow-scrolling: touch;
+
+  /* 내부 스크롤 우선 */
+  overscroll-behavior: contain;
+
+  /* 스크롤바 공간 확보 */
+  scrollbar-gutter: stable;
+
+  line-height: 1.6;
+
+  font-size: 14px;
+
 }
 
 .minutes {
@@ -329,20 +303,16 @@ textarea {
   min-height: 220px;
 }
 
-/* 회의 종료 후 선택 버튼 */
+/* =================================
+   회의 종료 후 선택 버튼
+================================= */
 
 .post-actions {
-
   background: #f1f5f9;
-
   border: 1px solid #dbe3ed;
-
   border-radius: 12px;
-
   padding: 13px;
-
   margin-top: 15px;
-
 }
 
 .post-actions button {
@@ -350,14 +320,10 @@ textarea {
   min-height: 48px;
 }
 
-/* 파일명 */
-
 .filename-input {
   width: 100%;
   flex: 1;
 }
-
-/* 하단 정보 */
 
 .meta {
   display: flex;
@@ -369,7 +335,9 @@ textarea {
   gap: 6px;
 }
 
-/* 모바일 */
+/* =================================
+   모바일
+================================= */
 
 @media(max-width:420px) {
 
@@ -404,6 +372,16 @@ textarea {
 
   .start-row button {
     font-size: 14px;
+  }
+
+  /* 모바일 정제 기록 스크롤 */
+
+  .chunk-box {
+    max-height: 260px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 
 }
@@ -520,7 +498,6 @@ API 키는 현재 브라우저에 저장됩니다.
 
 <div class="split-grid">
 
-
 <section class="log-section">
 
 <div class="log-heading">
@@ -547,7 +524,6 @@ API 키는 현재 브라우저에 저장됩니다.
 ></div>
 
 </section>
-
 
 </div>
 
@@ -1033,9 +1009,22 @@ updateTranslationUI();
 
 /* =================================
    화면 렌더링
+   ★ 정제 기록 스크롤 위치 보호 ★
 ================================= */
 
 function renderAll() {
+
+  /*
+    사용자가 현재 정제 기록의 맨 아래를
+    보고 있는지 먼저 확인합니다.
+  */
+
+  const chunkWasAtBottom =
+
+    chunkLog.scrollHeight
+    - chunkLog.scrollTop
+    - chunkLog.clientHeight < 40;
+
 
   /* 원문 */
 
@@ -1162,14 +1151,20 @@ function renderAll() {
   }
 
 
+  /* 최종 회의록 */
+
   minutesBox.value =
     state.minutes || "";
 
+
+  /* 통계 */
 
   chunkCount.textContent =
 
     `문장 ${state.sentences.length}건 · 구간 ${state.chunks.length}건`;
 
+
+  /* 원문 및 번역문 자동 스크롤 */
 
   sourceLog.scrollTop =
     sourceLog.scrollHeight;
@@ -1177,8 +1172,24 @@ function renderAll() {
   targetLog.scrollTop =
     targetLog.scrollHeight;
 
-  chunkLog.scrollTop =
-    chunkLog.scrollHeight;
+
+  /*
+    ★ 핵심 수정 ★
+
+    사용자가 맨 아래를 보고 있었으면
+    새 내용이 추가될 때 아래로 이동합니다.
+
+    사용자가 이전 내용을 읽으려고
+    위로 스크롤한 상태라면
+    현재 위치를 그대로 유지합니다.
+  */
+
+  if (chunkWasAtBottom) {
+
+    chunkLog.scrollTop =
+      chunkLog.scrollHeight;
+
+  }
 
 }
 
@@ -1665,8 +1676,6 @@ async function handleFinalSentence(sentence) {
   };
 
 
-  /* 원문 즉시 저장 */
-
   state.sentences.push(item);
 
   pendingRecords.push(item);
@@ -1690,16 +1699,12 @@ async function handleFinalSentence(sentence) {
   renderAll();
 
 
-  /* 번역 OFF이면 여기서 종료 */
-
   if (!sessionTranslationEnabled) {
 
     return;
 
   }
 
-
-  /* 번역 ON이면 실시간 번역 */
 
   try {
 
@@ -1787,11 +1792,6 @@ async function buildSegmentTranslation(raw, records) {
     .join("\n");
 
 
-  /*
-    수동으로 원문을 수정한 경우
-    수정된 전체 원문을 기준으로 번역
-  */
-
   if (
 
     records.length === 0 ||
@@ -1868,8 +1868,6 @@ async function refineChunk(
 
   let translatedText = "";
 
-
-  /* 번역 ON일 때만 번역문 생성 */
 
   if (snapshot.translationEnabled) {
 
@@ -2086,8 +2084,6 @@ async function refineChunk(
   }
 
 
-  /* 시간 순서대로 저장 */
-
   state.chunks.push({
 
     order,
@@ -2244,8 +2240,6 @@ function getMergedTexts() {
 
     .join("\n\n");
 
-
-  /* 구간 정제 기록이 없는 경우 */
 
   if (!source.trim()) {
 
@@ -2557,8 +2551,6 @@ if (SR) {
   };
 
 
-  /* 실시간 텍스트 */
-
   recognition.onresult = event => {
 
     let interim = "";
@@ -2610,12 +2602,8 @@ if (SR) {
     interimTranscript = interim.trim();
 
 
-    /* 원문 실시간 화면 반영 */
-
     renderAll();
 
-
-    /* 확정 문장 처리 */
 
     for (const sentence of finalSentences) {
 
@@ -3016,8 +3004,6 @@ startBtn.addEventListener("click", () => {
       `경과 ${fmtDuration(elapsed)} / 다음 정제 ${fmtDuration(remain)}`;
 
 
-    /* 10분 단위 정제 */
-
     if (now - lastChunkMs >= CHUNK_MS) {
 
       const startElapsed =
@@ -3098,10 +3084,6 @@ stopBtn.addEventListener(
       "음성인식 종료 및 남은 문장 처리 중...";
 
 
-    /*
-      마지막 음성인식 결과 수신 대기
-    */
-
     await new Promise(resolve =>
 
       setTimeout(resolve, 800)
@@ -3109,16 +3091,8 @@ stopBtn.addEventListener(
     );
 
 
-    /*
-      번역 대기 작업 완료
-    */
-
     await translationQueue;
 
-
-    /*
-      마지막 남은 구간 처리
-    */
 
     const snapshot =
       takeSegment();
@@ -3147,17 +3121,8 @@ stopBtn.addEventListener(
     }
 
 
-    /*
-      모든 10분 정제 완료 대기
-    */
-
     await chunkQueue;
 
-
-    /*
-      자동 회의록 생성은 하지 않음
-      사용자 선택 대기
-    */
 
     postStopActions.hidden = false;
 
