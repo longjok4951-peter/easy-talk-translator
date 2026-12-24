@@ -135,7 +135,7 @@ button:disabled {
 }
 
 /* =================================
-   원문 / 번역문 로그
+   원문 / 번역 로그
 ================================= */
 
 .log-section {
@@ -156,23 +156,33 @@ button:disabled {
 }
 
 @media(min-width:800px) {
+
   .split-grid {
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
+
 }
 
 .box {
   min-height: 120px;
   max-height: 360px;
+
   overflow-y: auto;
+  overflow-x: hidden;
+
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+
   padding: 5px 15px 8px;
+
   font-size: 15px;
   line-height: 1.55;
+
   white-space: normal;
   overflow-wrap: anywhere;
+
   border-radius: 15px;
-  -webkit-overflow-scrolling: touch;
 }
 
 .source-box {
@@ -189,7 +199,10 @@ button:disabled {
   display: block;
   padding: 12px 0;
   line-height: 1.55;
-  border-bottom: 1px solid rgba(255,255,255,.15);
+
+  border-bottom:
+    1px solid rgba(255,255,255,.15);
+
   overflow-wrap: anywhere;
 }
 
@@ -200,10 +213,13 @@ button:disabled {
 .line-time {
   display: inline-block;
   vertical-align: top;
+
   color: #94a9c2;
   font-size: 14px;
+
   line-height: 1.55;
   margin-right: 10px;
+
   white-space: nowrap;
 }
 
@@ -216,9 +232,11 @@ button:disabled {
 .live-item {
   display: block;
   padding: 12px 0;
+
   color: #facc15;
   font-size: 15px;
   line-height: 1.55;
+
   overflow-wrap: anywhere;
 }
 
@@ -238,7 +256,7 @@ button:disabled {
 }
 
 /* =================================
-   입력 및 결과
+   입력창
 ================================= */
 
 textarea {
@@ -256,7 +274,7 @@ textarea {
 
 /* =================================
    10분 단위 AI 정제 기록
-   ★ 스크롤 수정 부분 ★
+   내부 스크롤 핵심 수정
 ================================= */
 
 .chunk-box {
@@ -268,76 +286,122 @@ textarea {
 
   min-height: 100px;
 
-  max-height: 260px;
+  height: 280px;
+  max-height: 280px;
 
   padding: 12px;
 
   white-space: pre-wrap;
-
   overflow-wrap: anywhere;
 
-  /* 핵심 수정 */
   overflow-y: auto;
-
   overflow-x: hidden;
 
-  /* 모바일 터치 스크롤 */
   -webkit-overflow-scrolling: touch;
-
-  /* 내부 스크롤 우선 */
   overscroll-behavior: contain;
 
-  /* 스크롤바 공간 확보 */
-  scrollbar-gutter: stable;
+  font-size: 15px;
+  line-height: 1.65;
 
-  line-height: 1.6;
-
-  font-size: 14px;
-
-}
-
-.minutes {
-  background: #f8fafc;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
-  min-height: 220px;
 }
 
 /* =================================
-   회의 종료 후 선택 버튼
+   회의 종료 후 작업
 ================================= */
 
 .post-actions {
+
   background: #f1f5f9;
   border: 1px solid #dbe3ed;
+
   border-radius: 12px;
+
   padding: 13px;
   margin-top: 15px;
+
 }
 
 .post-actions button {
   flex: 1;
-  min-height: 48px;
+  min-height: 55px;
+  font-size: 15px;
+  font-weight: bold;
 }
+
+/* 회의록 진행 상태 */
+
+.action-status {
+
+  margin-top: 12px;
+  padding: 12px;
+
+  border-radius: 9px;
+
+  background: #e8eef6;
+  color: #334155;
+
+  font-size: 14px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+
+}
+
+.action-status.loading {
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.action-status.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.action-status.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+/* =================================
+   최종 회의록
+================================= */
+
+.minutes {
+  background: #f8fafc;
+  color: #0f172a;
+
+  border: 1px solid #cbd5e1;
+
+  min-height: 280px;
+  max-height: 650px;
+
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+
+}
+
+/* 파일명 */
 
 .filename-input {
   width: 100%;
   flex: 1;
 }
 
+/* 하단 정보 */
+
 .meta {
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
+
   font-size: 12px;
   color: #64748b;
+
   margin-top: 12px;
   gap: 6px;
 }
 
-/* =================================
-   모바일
-================================= */
+/* 모바일 */
 
 @media(max-width:420px) {
 
@@ -374,14 +438,13 @@ textarea {
     font-size: 14px;
   }
 
-  /* 모바일 정제 기록 스크롤 */
+  .post-actions button {
+    font-size: 14px;
+  }
 
   .chunk-box {
-    max-height: 260px;
-    overflow-y: auto;
-    overflow-x: hidden;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
+    height: 280px;
+    max-height: 280px;
   }
 
 }
@@ -504,10 +567,7 @@ API 키는 현재 브라우저에 저장됩니다.
 📝 원문 문장 로그
 </div>
 
-<div
-  id="sourceLog"
-  class="box source-box"
-></div>
+<div id="sourceLog" class="box source-box"></div>
 
 </section>
 
@@ -518,10 +578,7 @@ API 키는 현재 브라우저에 저장됩니다.
 🌐 번역 문장 로그
 </div>
 
-<div
-  id="targetLog"
-  class="box target-box"
-></div>
+<div id="targetLog" class="box target-box"></div>
 
 </section>
 
@@ -592,6 +649,16 @@ API 키는 현재 브라우저에 저장됩니다.
 📄 정제 스크립트만 저장
 </button>
 
+</div>
+
+<!-- 회의록 진행 상태 표시 -->
+
+<div
+  id="minutesStatus"
+  class="action-status"
+  aria-live="polite"
+>
+회의 종료 후 AI 회의록 작성을 선택하세요.
 </div>
 
 </div>
@@ -730,6 +797,27 @@ const scriptOnlyBtn = $("scriptOnlyBtn");
 
 const filenameInput = $("filenameInput");
 
+const minutesStatus = $("minutesStatus");
+
+
+/* =================================
+   회의록 상태 표시
+================================= */
+
+function setMinutesStatus(message, type = "info") {
+
+  minutesStatus.textContent = message;
+
+  minutesStatus.className = "action-status";
+
+  if (type !== "info") {
+
+    minutesStatus.classList.add(type);
+
+  }
+
+}
+
 
 /* =================================
    상태 관리
@@ -765,12 +853,14 @@ function loadState() {
   } catch {
 
     return {
+
       sentences: [],
       chunks: [],
       minutes: "",
       finalMode: "",
       sessionDirection: "ko-en",
       sessionTranslationEnabled: true
+
     };
 
   }
@@ -816,6 +906,10 @@ let sessionTranslationEnabled =
   state.sessionTranslationEnabled;
 
 
+/* =================================
+   초기값
+================================= */
+
 apiKeyInput.value =
   localStorage.getItem(KEY_STORAGE) || "";
 
@@ -832,8 +926,6 @@ translationMode.value =
 toneEl.value =
   localStorage.getItem("studio_tone_v6") || "business";
 
-
-/* 파일명 기본값 */
 
 function defaultFilename() {
 
@@ -953,7 +1045,7 @@ function nowClock() {
 
   return new Date().toLocaleTimeString(
     "ko-KR",
-    { hour12:false }
+    {hour12:false}
   );
 
 }
@@ -1009,22 +1101,9 @@ updateTranslationUI();
 
 /* =================================
    화면 렌더링
-   ★ 정제 기록 스크롤 위치 보호 ★
 ================================= */
 
 function renderAll() {
-
-  /*
-    사용자가 현재 정제 기록의 맨 아래를
-    보고 있는지 먼저 확인합니다.
-  */
-
-  const chunkWasAtBottom =
-
-    chunkLog.scrollHeight
-    - chunkLog.scrollTop
-    - chunkLog.clientHeight < 40;
-
 
   /* 원문 */
 
@@ -1151,20 +1230,14 @@ function renderAll() {
   }
 
 
-  /* 최종 회의록 */
-
   minutesBox.value =
     state.minutes || "";
 
-
-  /* 통계 */
 
   chunkCount.textContent =
 
     `문장 ${state.sentences.length}건 · 구간 ${state.chunks.length}건`;
 
-
-  /* 원문 및 번역문 자동 스크롤 */
 
   sourceLog.scrollTop =
     sourceLog.scrollHeight;
@@ -1172,24 +1245,10 @@ function renderAll() {
   targetLog.scrollTop =
     targetLog.scrollHeight;
 
+  /* 내부 스크롤의 맨 아래 */
 
-  /*
-    ★ 핵심 수정 ★
-
-    사용자가 맨 아래를 보고 있었으면
-    새 내용이 추가될 때 아래로 이동합니다.
-
-    사용자가 이전 내용을 읽으려고
-    위로 스크롤한 상태라면
-    현재 위치를 그대로 유지합니다.
-  */
-
-  if (chunkWasAtBottom) {
-
-    chunkLog.scrollTop =
-      chunkLog.scrollHeight;
-
-  }
+  chunkLog.scrollTop =
+    chunkLog.scrollHeight;
 
 }
 
@@ -1254,6 +1313,18 @@ async function fetchWithTimeout(
 
     });
 
+  } catch(error) {
+
+    if (error.name === "AbortError") {
+
+      throw new Error(
+        "요청 시간이 초과되었습니다. 네트워크를 확인해 주세요."
+      );
+
+    }
+
+    throw error;
+
   } finally {
 
     clearTimeout(timer);
@@ -1264,22 +1335,91 @@ async function fetchWithTimeout(
 
 
 /* =================================
-   Gemini 모델 검색
+   Gemini 사용 가능 모델 검색
 ================================= */
 
-async function pickModel(apiKey) {
+function sortGeminiModels(models) {
 
-  const cached =
-    localStorage.getItem(MODEL_STORAGE);
+  function rank(name) {
 
-  if (cached) return cached;
+    const n = name.toLowerCase();
+
+    let family = 4;
+
+    if (n.includes("flash")) {
+
+      family = n.includes("lite") ? 1 : 0;
+
+    } else if (n.includes("pro")) {
+
+      family = 2;
+
+    }
+
+    const preview =
+      /(preview|experimental|exp)/i.test(n) ? 1 : 0;
+
+    const match =
+      n.match(/gemini-(\d+)(?:[.-](\d+))?/i);
+
+    const version = match
+
+      ? Number(match[1]) * 100 + Number(match[2] || 0)
+
+      : 0;
+
+    return {
+
+      family: family + preview * 0.5,
+
+      version
+
+    };
+
+  }
 
 
-  try {
+  return models.sort((a,b) => {
+
+    const ra = rank(a);
+
+    const rb = rank(b);
+
+    if (ra.family !== rb.family) {
+
+      return ra.family - rb.family;
+
+    }
+
+    return rb.version - ra.version;
+
+  });
+
+}
+
+
+async function getAvailableModels(apiKey) {
+
+  let allModels = [];
+
+  let pageToken = "";
+
+
+  for (let page = 0; page < 3; page++) {
+
+    let url =
+      "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000";
+
+    if (pageToken) {
+
+      url += "&pageToken=" + encodeURIComponent(pageToken);
+
+    }
+
 
     const res = await fetchWithTimeout(
 
-      "https://generativelanguage.googleapis.com/v1beta/models",
+      url,
 
       {
 
@@ -1291,98 +1431,96 @@ async function pickModel(apiKey) {
 
       },
 
-      15000
+      20000
 
     );
+
+
+    const data = await res.json().catch(() => ({}));
 
 
     if (!res.ok) {
 
-      throw new Error("모델 검색 실패");
+      throw new Error(
 
-    }
+        `모델 목록 조회 실패 (HTTP ${res.status}): `
 
-
-    const data = await res.json();
-
-
-    const names = (data.models || [])
-
-      .filter(m =>
-
-        (m.supportedGenerationMethods || [])
-
-          .includes("generateContent")
-
-      )
-
-      .map(m =>
-
-        m.name.replace(/^models\//,"")
-
-      )
-
-      .filter(n =>
-
-        /gemini/i.test(n) &&
-
-        !/(tts|audio|image|embedding|live|veo|imagen)/i.test(n)
+        + (data.error?.message || "Google API 오류")
 
       );
 
-
-    const preferred = [
-
-      "gemini-2.5-flash",
-
-      "gemini-2.0-flash",
-
-      "gemini-2.5-pro"
-
-    ];
-
-
-    const chosen =
-
-      preferred.find(n => names.includes(n))
-
-      || names.find(n => /flash/i.test(n))
-
-      || names[0];
-
-
-    if (!chosen) {
-
-      throw new Error("사용 가능한 Gemini 모델이 없습니다.");
-
     }
 
 
-    localStorage.setItem(
-      MODEL_STORAGE,
-      chosen
+    allModels.push(...(data.models || []));
+
+
+    pageToken = data.nextPageToken || "";
+
+
+    if (!pageToken) break;
+
+  }
+
+
+  const names = allModels
+
+    .filter(m =>
+
+      (m.supportedGenerationMethods || [])
+
+        .includes("generateContent")
+
+    )
+
+    .map(m =>
+
+      m.name.replace(/^models\//,"")
+
+    )
+
+    .filter(n =>
+
+      /gemini/i.test(n) &&
+
+      !/(tts|audio|image|embedding|live|veo|imagen)/i.test(n)
+
     );
 
 
-    return chosen;
+  return sortGeminiModels(
 
-  } catch {
+    [...new Set(names)]
 
-    return "gemini-2.5-flash";
-
-  }
+  );
 
 }
 
 
 /* =================================
-   Gemini 호출
+   Gemini API 호출
+   단종 모델 캐시 정리 및 3.8-flash 기준
 ================================= */
 
-async function callGemini(prompt) {
+function isModelUnavailableError(status, message = "") {
+
+  return (
+
+    status === 404 ||
+
+    /no longer available|not found|not supported|deprecated/i.test(message)
+
+  );
+
+}
+
+
+async function callGemini(prompt, options = {}) {
 
   const apiKey =
+
     apiKeyInput.value.trim()
+
     || localStorage.getItem(KEY_STORAGE);
 
 
@@ -1393,25 +1531,60 @@ async function callGemini(prompt) {
   }
 
 
-  const model = await pickModel(apiKey);
+  let availableModels = [];
+
+  let modelSearchError = "";
 
 
-  const candidates = [
+  /* 실제 사용 가능한 모델 조회 */
 
-    ...new Set([
+  try {
 
-      model,
+    availableModels =
+      await getAvailableModels(apiKey);
 
-      "gemini-2.5-flash",
+  } catch(error) {
 
-      "gemini-2.0-flash"
+    modelSearchError = error.message;
 
-    ])
-
-  ];
+  }
 
 
-  let lastError = null;
+  const cachedRaw = localStorage.getItem(MODEL_STORAGE) || "";
+
+  const cached = /gemini-2\.0-flash/i.test(cachedRaw) ? "" : cachedRaw;
+
+
+  /* 모델 후보 구성 (단종된 2.0/2.5 폴백 제거, 3.8-flash 기준) */
+
+  let candidates = [
+
+    ...availableModels,
+
+    cached,
+
+    "gemini-3.8-flash"
+
+  ]
+
+    .map(m => String(m || "").replace(/^models\//, "").trim())
+
+    .filter(Boolean);
+
+
+  candidates = [...new Set(candidates)].slice(0,6);
+
+
+  if (!candidates.length) {
+
+    throw new Error(
+      modelSearchError || "사용 가능한 Gemini 모델이 없습니다."
+    );
+
+  }
+
+
+  const errors = [];
 
 
   for (const candidate of candidates) {
@@ -1456,7 +1629,8 @@ async function callGemini(prompt) {
 
               temperature: 0.2,
 
-              maxOutputTokens: 8192
+              maxOutputTokens:
+                options.maxOutputTokens || 8192
 
             }
 
@@ -1464,34 +1638,52 @@ async function callGemini(prompt) {
 
         },
 
-        90000
+        120000
 
       );
 
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
 
 
       if (!res.ok) {
 
-        lastError =
-          data.error?.message || "Gemini 요청 실패";
+        const apiMsg = data.error?.message || "Gemini 요청 실패";
+
+        const formatted = `${candidate} (HTTP ${res.status}): ${apiMsg}`;
+
+        errors.push(formatted);
 
 
-        if (
+        if (isModelUnavailableError(res.status, apiMsg)) {
 
-          [400,404,429,503].includes(res.status)
+          if (localStorage.getItem(MODEL_STORAGE) === candidate) {
 
-        ) {
+            localStorage.removeItem(MODEL_STORAGE);
 
-          localStorage.removeItem(MODEL_STORAGE);
+          }
 
           continue;
 
         }
 
 
-        throw new Error(lastError);
+        /* 인증 오류는 모델을 바꿔도 해결되지 않음 */
+
+        if (
+
+          res.status === 401 ||
+
+          res.status === 403
+
+        ) {
+
+          throw new Error(formatted);
+
+        }
+
+
+        continue;
 
       }
 
@@ -1509,7 +1701,18 @@ async function callGemini(prompt) {
 
       if (!text) {
 
-        throw new Error("Gemini 응답이 비어 있습니다.");
+        const reason =
+
+          data.candidates?.[0]?.finishReason
+
+          || data.promptFeedback?.blockReason
+
+          || "응답 내용 없음";
+
+
+        errors.push(`${candidate}: 응답이 비어 있습니다. (${reason})`);
+
+        continue;
 
       }
 
@@ -1530,14 +1733,33 @@ async function callGemini(prompt) {
 
     } catch(error) {
 
-      lastError = error.message;
+      errors.push(error.message);
+
+
+      if (
+
+        /HTTP 401|HTTP 403/.test(error.message)
+
+      ) {
+
+        throw error;
+
+      }
 
     }
 
   }
 
 
-  throw new Error(lastError || "Gemini 처리 실패");
+  throw new Error(
+
+    errors[errors.length - 1]
+
+    || modelSearchError
+
+    || "Gemini 처리 실패"
+
+  );
 
 }
 
@@ -1900,7 +2122,9 @@ async function refineChunk(
 
 
   const apiKey =
+
     apiKeyInput.value.trim()
+
     || localStorage.getItem(KEY_STORAGE);
 
 
@@ -2201,7 +2425,7 @@ function takeSegment() {
 
 
 /* =================================
-   최종 통합 텍스트 생성
+   최종 통합 텍스트
 ================================= */
 
 function getMergedTexts() {
@@ -2281,13 +2505,27 @@ function getMergedTexts() {
 
 async function buildFinalMinutes() {
 
+  if (isRunning || isFinalizing) {
+
+    setMinutesStatus(
+      "회의 종료 및 정제 작업이 완료된 후 다시 실행해 주세요.",
+      "error"
+    );
+
+    return;
+
+  }
+
+
   const merged = getMergedTexts();
 
 
   if (!merged.source.trim()) {
 
-    statusText.textContent =
-      "정제된 원문이 없습니다.";
+    setMinutesStatus(
+      "정제된 원문이 없습니다. 먼저 회의를 진행해 주세요.",
+      "error"
+    );
 
     return;
 
@@ -2295,14 +2533,18 @@ async function buildFinalMinutes() {
 
 
   const apiKey =
+
     apiKeyInput.value.trim()
+
     || localStorage.getItem(KEY_STORAGE);
 
 
   if (!apiKey) {
 
-    statusText.textContent =
-      "회의록 작성을 위해 Gemini API 키가 필요합니다.";
+    setMinutesStatus(
+      "Gemini API 키가 없습니다. API 키를 입력하고 저장해 주세요.",
+      "error"
+    );
 
     return;
 
@@ -2389,6 +2631,26 @@ async function buildFinalMinutes() {
 
     "",
 
+    "회의록은 다음과 같이 명확하게 구분하여 작성하세요.",
+
+    "",
+
+    "【1. 회의 개요】",
+
+    "【2. 핵심 요약】",
+
+    "【3. 주요 논의 사항】",
+
+    "【4. 결정 사항】",
+
+    "【5. 실행 과제 및 담당자】",
+
+    "【6. 일정 및 후속 조치】",
+
+    "【7. 추가 확인 사항】",
+
+    "",
+
     "원문에 없는 사실을 만들지 마세요.",
 
     "담당자와 기한이 불분명하면 미정으로 표시하세요.",
@@ -2429,6 +2691,19 @@ async function buildFinalMinutes() {
   scriptOnlyBtn.disabled = true;
 
 
+  setMinutesStatus(
+
+    "⏳ 전체 회의 내용을 분석하고 있습니다.\n\n"
+
+    + "10분 단위 정제 기록을 통합하여 AI 회의록을 작성하는 중입니다.\n"
+
+    + "회의 내용이 길면 시간이 걸릴 수 있습니다.",
+
+    "loading"
+
+  );
+
+
   statusText.textContent =
     "전체 통합 회의록 생성 중...";
 
@@ -2436,7 +2711,20 @@ async function buildFinalMinutes() {
   try {
 
     const result =
-      await callGemini(prompt);
+      await callGemini(prompt, {
+
+        maxOutputTokens:8192
+
+      });
+
+
+    if (!result.text.trim()) {
+
+      throw new Error(
+        "AI 회의록 응답이 비어 있습니다."
+      );
+
+    }
 
 
     state.minutes =
@@ -2454,21 +2742,64 @@ async function buildFinalMinutes() {
     renderAll();
 
 
+    setMinutesStatus(
+
+      "✅ AI 회의록 작성이 완료되었습니다.\n\n"
+
+      + `사용 모델: ${result.model}\n`
+
+      + "최종 회의록 입력창에서 내용을 확인하세요.",
+
+      "success"
+
+    );
+
+
     statusText.textContent =
       "전체 회의록 생성 완료!";
 
 
+    setTimeout(() => {
+
+      minutesBox.scrollIntoView({
+
+        behavior:"smooth",
+
+        block:"center"
+
+      });
+
+    },300);
+
+
   } catch(error) {
+
+    console.error("회의록 생성 오류:", error);
+
+
+    setMinutesStatus(
+
+      "❌ 회의록 작성 실패\n\n"
+
+      + error.message
+
+      + "\n\nAPI 키, 모델 사용 권한, 인터넷 연결을 확인해 주세요.",
+
+      "error"
+
+    );
+
 
     statusText.textContent =
       "회의록 생성 실패: " + error.message;
 
+  } finally {
+
+    minutesBtn.disabled = false;
+
+    scriptOnlyBtn.disabled = false;
+
   }
-
-
-  minutesBtn.disabled = false;
-
-  scriptOnlyBtn.disabled = false;
 
 }
 
@@ -2505,9 +2836,19 @@ scriptOnlyBtn.addEventListener(
     renderAll();
 
 
-    statusText.textContent =
+    setMinutesStatus(
 
-      "정제 스크립트만 저장하도록 선택했습니다. 파일 저장 버튼을 눌러주세요.";
+      "정제 스크립트만 저장하도록 선택했습니다.\n"
+
+      + "파일 저장 버튼을 눌러주세요.",
+
+      "success"
+
+    );
+
+
+    statusText.textContent =
+      "정제 스크립트 저장 준비 완료";
 
   }
 );
@@ -2862,7 +3203,9 @@ wakeLockBtn.addEventListener(
 );
 
 
-/* 화면 복귀 시 재연결 */
+/* =================================
+   화면 복귀 시 재연결
+================================= */
 
 document.addEventListener(
   "visibilitychange",
@@ -2953,6 +3296,11 @@ startBtn.addEventListener("click", () => {
 
 
   postStopActions.hidden = true;
+
+
+  setMinutesStatus(
+    "회의 종료 후 AI 회의록 작성을 선택하세요."
+  );
 
 
   startBtn.disabled = true;
@@ -3046,7 +3394,7 @@ startBtn.addEventListener("click", () => {
 
     }
 
-  }, 1000);
+  },1000);
 
 });
 
@@ -3086,7 +3434,7 @@ stopBtn.addEventListener(
 
     await new Promise(resolve =>
 
-      setTimeout(resolve, 800)
+      setTimeout(resolve,800)
 
     );
 
@@ -3144,6 +3492,15 @@ stopBtn.addEventListener(
     statusText.textContent =
 
       "회의 종료 및 전체 원문 정제 완료! 회의록 작성 여부를 선택하세요.";
+
+
+    setMinutesStatus(
+
+      "10분 단위 정제가 완료되었습니다.\n"
+
+      + "AI 회의록 작성 또는 정제 스크립트 저장을 선택하세요."
+
+    );
 
 
     isFinalizing = false;
@@ -3420,6 +3777,11 @@ clearBtn.addEventListener("click", () => {
 
   timerInfo.textContent =
     "경과 00:00 / 다음 정제 10:00";
+
+
+  setMinutesStatus(
+    "회의 기록이 초기화되었습니다."
+  );
 
 
   statusText.textContent =
