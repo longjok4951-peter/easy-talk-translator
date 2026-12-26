@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>실시간 통역 회의록 스튜디오 V2.3 진단판</title>
+<style>
+* {
+box-sizing: border-box;
+font-family: -apple-system, BlinkMacSystemFont,
+"Segoe UI", Roboto, sans-serif;
+}
+body {
+max-width: 720px;
+margin: 12px auto;
+padding: 10px;
+background: #f1f5f9;
+color: #0f172a;
+}
+.card {
+background: white;
+padding: 15px;
+border-radius: 16px;
+box-shadow: 0 5px 18px rgba(0,0,0,.07);
+}
+h2 {
+margin: 0 0 12px;
+font-size: 20px;
+text-align: center;
+}
+.security-banner {
+background: #fffbeb;
+border: 1px solid #fde68a;
+color: #92400e;
+border-radius: 10px;
+padding: 10px 12px;
+font-size: 12px;
+line-height: 1.5;
+margin-bottom: 14px;
+}
+.row {
+display: flex;
+gap: 8px;
+margin-bottom: 10px;
+flex-wrap: wrap;
+align-items: center;
+}
+input, select, button, textarea {
+border-radius: 9px;
+border: 1px solid #cbd5e1;
+font-size: 14px;
+}
+input {
+flex: 1;
+min-width: 130px;
+padding: 12px;
+}
+select {
+flex: 1;
+min-width: 120px;
+padding: 12px;
+background: white;
+}
+button {
+padding: 12px;
+background: white;
+cursor: pointer;
+}
+button:disabled {
+opacity: .45;
+cursor: not-allowed;
+}
+.primary {
+background: #2563eb;
+color: white;
+border: none;
+font-weight: bold;
+}
+.danger {
+background: #dc2626;
+color: white;
+border: none;
+font-weight: bold;
+}
+.dark {
+background: #334155;
+color: white;
+border: none;
+font-weight: bold;
+}
+.green {
+background: #15803d;
+color: white;
+border: none;
+font-weight: bold;
+}
+.orange {
+background: #d97706;
+color: white;
+border: none;
+font-weight: bold;
+}
+.subtle {
+background: #e2e8f0;
+color: #0f172a;
+border: none;
+font-weight: bold;
+}
+.label {
+font-size: 16px;
+font-weight: bold;
+margin: 17px 0 8px;
+color: #475569;
+}
+.hint {
+font-size: 12px;
+color: #64748b;
+line-height: 1.6;
+margin: 6px 0 10px;
+}
+.status {
+font-size: 14px;
+color: #334155;
+background: #f8fafc;
+border: 1px solid #e2e8f0;
+border-radius: 11px;
+padding: 13px;
+text-align: center;
+margin: 12px 0 15px;
+line-height: 1.5;
+}
+/* 원문 / 번역 */
+.log-section {
+margin-top: 17px;
+}
+.log-heading {
+font-size: 17px;
+font-weight: bold;
+color: #475569;
+margin: 0 0 9px;
+}
+.split-grid {
+display: grid;
+grid-template-columns: 1fr;
+gap: 15px;
+}
+@media(min-width:800px) {
+.split-grid {
+grid-template-columns: 1fr 1fr;
+gap: 14px;
+}
+}
+.box {
+min-height: 120px;
+max-height: 360px;
+overflow-y: auto;
+overflow-x: hidden;
+-webkit-overflow-scrolling: touch;
+overscroll-behavior: contain;
+padding: 5px 15px 8px;
+font-size: 15px;
+line-height: 1.55;
+overflow-wrap: anywhere;
+border-radius: 15px;
+}
+.source-box {
+background: #101b31;
+color: #f1f5f9;
+}
+.target-box {
+background: #07364e;
+color: #e0f7ff;
+}
+.line-item {
+display: block;
+padding: 12px 0;
+line-height: 1.55;
+border-bottom: 1px solid rgba(255,255,255,.15);
+overflow-wrap: anywhere;
+}
+.line-item:last-child {
+border-bottom: none;
+}
+.line-time {
+display: inline-block;
+vertical-align: top;
+color: #94a9c2;
+font-size: 14px;
+margin-right: 10px;
+white-space: nowrap;
+}
+.line-text {
+display: inline;
+line-height: 1.55;
+overflow-wrap: anywhere;
+}
+.live-item {
+display: block;
+padding: 12px 0;
+color: #facc15;
+font-size: 15px;
+line-height: 1.55;
+overflow-wrap: anywhere;
+}
+.live-item .line-time {
+color: #94a9c2;
+}
+.live-dot {
+color: #facc15;
+margin-right: 5px;
+}
+.empty {
+color: #94a3b8;
+padding: 20px 0;
+font-size: 14px;
+}
+/* 입력 */
+textarea {
+width: 100%;
+padding: 12px;
+line-height: 1.55;
+resize: vertical;
+font-size: 14px;
+}
+#bufferInput {
+min-height: 100px;
+}
+/* 구간 기록 */
+.chunk-box {
+background: #e8eef6;
+color: #172033;
+border-radius: 11px;
+min-height: 100px;
+height: 280px;
+max-height: 280px;
+padding: 12px;
+white-space: pre-wrap;
+overflow-wrap: anywhere;
+overflow-y: auto;
+overflow-x: hidden;
+-webkit-overflow-scrolling: touch;
+font-size: 15px;
+line-height: 1.65;
+}
+/* 회의 종료 */
+.post-actions {
+background: #f1f5f9;
+border: 1px solid #dbe3ed;
+border-radius: 12px;
+padding: 13px;
+margin-top: 15px;
+}
+.post-actions button {
+flex: 1;
+min-height: 55px;
+font-size: 15px;
+font-weight: bold;
+}
+.action-status {
+margin-top: 12px;
+padding: 12px;
+border-radius: 9px;
+background: #e8eef6;
+color: #334155;
+font-size: 14px;
+line-height: 1.7;
+overflow-wrap: anywhere;
+}
+.action-status.loading {
+background: #dbeafe;
+color: #1e40af;
+}
+.action-status.error {
+background: #fee2e2;
+color: #991b1b;
+}
+.action-status.success {
+background: #dcfce7;
+color: #166534;
+}
+/* 회의록 */
+.minutes {
+background: #f8fafc;
+color: #0f172a;
+border: 1px solid #cbd5e1;
+min-height: 280px;
+max-height: 650px;
+overflow-y: auto;
+overflow-wrap: anywhere;
+}
+.filename-input {
+width: 100%;
+flex: 1;
+}
+.meta {
+display: flex;
+justify-content: space-between;
+flex-wrap: wrap;
+font-size: 12px;
+color: #64748b;
+margin-top: 12px;
+gap: 6px;
+}
+@media(max-width:420px) {
+body {
+padding: 7px;
+margin: 5px auto;
+}
+.card {
+padding: 11px;
+}
+h2 {
+font-size: 18px;
+}
+.box {
+font-size: 15px;
+padding: 5px 13px 8px;
+max-height: 330px;
+}
+.line-item, .live-item {
+padding: 12px 0;
+}
+.chunk-box {
+height: 280px;
+max-height: 280px;
+}
+}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>🎙️ 실시간 통역 · 회의록 스튜디오 V2.3 진단판</h2>
+<div class="security-banner">
+<strong>보안 안내:</strong>
+API 키는 개인별로 발급하여 사용하세요.
+현재 브라우저 LocalStorage에 저장됩니다.
+공유 키 사용을 권장하지 않습니다.
+Gemini 무료 사용분은 Google의 제품 개선에 쓰이고 사람이 검토할 수 있습니다.
+대외비 및 고객사 기밀 회의는 사내 승인 도구를 사용하세요.
+</div>
+<!-- API 설정 -->
+<div class="label">Gemini API 설정</div>
+<div class="row">
+<input type="password" id="apiKeyInput"
+placeholder="개인 Gemini API 키 입력">
+<button id="saveKeyBtn" class="primary">저장</button>
+<button id="clearKeyBtn" class="subtle">키 삭제</button>
+</div>
+<div class="label">AI 모델 운용</div>
+<div class="row">
+<select id="minutesModelMode">
+<option value="auto">
+자동: 회의록 3.8 Flash → 제한 시 3.5 Lite
+</option>
+<option value="lite">
+절약: 회의록도 3.5 Flash-Lite 사용
+</option>
+</select>
+</div>
+<div class="hint">
+✨ 구간별 AI 정제: Gemini 3.5 Flash-Lite 고정<br>
+📋 핵심 회의록: Gemini 3.8 Flash 우선<br>
+🛡️ 사용 제한 또는 모델 이용 불가 시 Flash-Lite 자동 전환
+</div>
+<!-- 통역 설정 -->
+<div class="label">음성 · 번역 · 정제 설정</div>
+<div class="row">
+<select id="direction">
+<option value="ko-en">
+한국어 원문 → 영어 번역
+</option>
+<option value="en-ko">
+영어 원문 → 한국어 번역
+</option>
+</select>
+<select id="translationMode">
+<option value="on">🌐 번역 ON</option>
+<option value="off">번역 OFF</option>
+</select>
+</div>
+<div class="hint">
+회의 중에도 번역 방향을 바꿀 수 있습니다. 변경 직전 인식 중인 문장은 기존 방향으로 처리하고, 새로 인식되는 문장부터 변경된 방향을 적용합니다.
+</div>
+<div class="row">
+<select id="chunkRefineMode">
+<option value="off">⚡ AI 정제 OFF (권장)</option>
+<option value="on">✨ AI 정제 ON</option>
+</select>
+<select id="chunkInterval">
+<option value="10">⏱️ 정제 주기 10분</option>
+<option value="5">⏱️ 정제 주기 5분</option>
+<option value="2">⏱️ 정제 주기 2분</option>
+</select>
+</div>
+<div class="row">
+<select id="tone">
+<option value="business">비즈니스 / 회의체</option>
+<option value="natural">자연스러운 대화체</option>
+</select>
+<button id="wakeLockBtn" style="flex:1;">
+💡 화면유지 OFF
+</button>
+</div>
+<!-- V2.3 진단판 음성 출력 -->
+<div class="label">🔊 번역 음성 출력</div>
+<div class="row">
+<select id="voiceOutputMode">
+<option value="off">
+🔇 음성 출력 OFF
+</option>
+<option value="on">
+🔊 음성 출력 ON (이어폰 · 계속 인식)
+</option>
+<option value="speaker">
+📢 음성 출력 ON (스피커 · 읽는 동안 인식 멈춤)
+</option>
+</select>
+<button id="repeatLastSpeechBtn"
+class="subtle" style="flex:1;" disabled>
+🔊 마지막 번역 듣기
+</button>
+</div>
+<div class="hint">
+번역이 완료되면 스마트폰 기본 음성 엔진으로 읽어줍니다.
+별도 API 키는 필요하지 않습니다.
+자동 음성 출력은 기본 OFF입니다.
+음성 출력 사용 시 이어폰 사용을 권장합니다.
+</div>
+<div class="row">
+<button id="backupBtn" class="subtle" style="flex:1;">
+🛡️ 긴급 백업
+</button>
+</div>
+<!-- 회의 시작 / 종료 -->
+<div class="row">
+<button id="startBtn" class="primary"
+style="flex:1;min-height:55px;">
+▶ 시작
+</button>
+<button id="stopBtn" class="danger"
+style="flex:1;min-height:55px;" disabled>
+■ 종료 및 정리
+</button>
+</div>
+<div class="status" id="statusText">
+대기 중입니다.
+</div>
+<!-- 회의명 -->
+<div class="label">📌 회의명 설정</div>
+<div class="row">
+<input type="text"
+id="sessionNameInput"
+placeholder="예: 12월 24일 품질개선 회의">
+</div>
+<div class="hint">
+회의명을 입력하면 회의 목록과 저장 파일명에 반영됩니다.
+회의 시작 시각도 파일명에 자동으로 추가됩니다.
+</div>
+<!-- 회의 세션 -->
+<div class="label">📁 회의별 기록 관리</div>
+<div class="row">
+<select id="sessionSelect"></select>
+</div>
+<div class="hint">
+새 회의를 시작하면 별도의 세션으로 기록됩니다.
+이전 회의 기록과 섞이지 않습니다.
+종료된 회의를 선택하면 이전 기록을 다시 확인할 수 있습니다.
+</div>
+<!-- 원문 / 번역 -->
+<div class="split-grid">
+<section class="log-section">
+<div class="log-heading">📝 원문 문장 로그</div>
+<div id="sourceLog" class="box source-box"></div>
+</section>
+<section class="log-section" id="targetSection">
+<div class="log-heading">🌐 번역 문장 로그</div>
+<div id="targetLog" class="box target-box"></div>
+</section>
+</div>
+<div class="hint">
+🟡 노란색은 실시간 인식 중인 문장입니다.
+연속 중복 문장은 자동으로 걸러집니다.
+</div>
+<!-- 수동 입력 -->
+<div class="label">현재 구간 발화 / 수동 입력</div>
+<textarea id="bufferInput" rows="4"
+placeholder="실시간 STT가 쌓이며, 녹음 텍스트를 직접 붙여넣을 수도 있습니다."></textarea>
+<!-- 구간 정제 -->
+<div class="label">구간별 AI 정제 기록</div>
+<div id="chunkLog" class="chunk-box"></div>
+<!-- 회의 종료 -->
+<div id="postStopActions" class="post-actions" hidden>
+<div class="label" style="margin-top:0;">
+회의 종료 후 작업 선택
+</div>
+<div class="hint">
+핵심 요약·결정·액션아이템 위주로 생성하거나
+스크립트만 저장할 수 있습니다.
+</div>
+<div class="row">
+<button id="minutesBtn" class="green">
+📋 핵심 AI 회의록 작성
+</button>
+<button id="scriptOnlyBtn" class="orange">
+📄 구간 스크립트만 저장
+</button>
+</div>
+<div id="minutesStatus" class="action-status">
+회의 종료 후 핵심 AI 회의록 작성을 선택하세요.
+</div>
+</div>
+<!-- 최종 회의록 -->
+<div class="label">최종 회의록 (직접 수정 가능)</div>
+<textarea id="minutesBox" class="minutes" rows="12"
+placeholder="회의 종료 후 핵심 AI 회의록 작성을 선택하면 생성됩니다."></textarea>
+<!-- 저장 -->
+<div class="label">파일 저장 설정</div>
+<div class="row">
+<input type="text"
+id="filenameInput"
+class="filename-input"
+placeholder="저장할 파일명">
+</div>
+<div class="row">
+<button id="exportBtn" class="dark" style="flex:1">
+💾 파일 저장
+</button>
+<button id="clearBtn" style="flex:1">
+초기화
+</button>
+</div>
+<div class="meta">
+<span id="timerInfo">
+경과 00:00 / 다음 구간 10:00
+</span>
+<span id="chunkCount">
+문장 0건 · 구간 0건
+</span>
+</div>
+</div>
+<script>
+/* =================================
+V2.3 진단판 기본 설정
+================================= */
+const KEY_STORAGE = "gemini_translator_api_key";
+const STATE_STORAGE = "studio_state_v10";
+const LEGACY_STATE_STORAGE = "studio_state_v9";
+const BUFFER_STORAGE = "studio_buffer_v9";
+const BUFFER_PREFIX = "studio_buffer_v10_";
+const MODEL_LITE = "gemini-3.5-flash-lite";
+const MODEL_FLASH = "gemini-3.8-flash";
+const $ = id => document.getElementById(id);
+const apiKeyInput = $("apiKeyInput");
+const saveKeyBtn = $("saveKeyBtn");
+const clearKeyBtn = $("clearKeyBtn");
+const minutesModelMode = $("minutesModelMode");
+const directionEl = $("direction");
+const translationMode = $("translationMode");
+const chunkRefineMode = $("chunkRefineMode");
+const chunkIntervalEl = $("chunkInterval");
+const toneEl = $("tone");
+const voiceOutputMode = $("voiceOutputMode");
+const repeatLastSpeechBtn = $("repeatLastSpeechBtn");
+const wakeLockBtn = $("wakeLockBtn");
+const backupBtn = $("backupBtn");
+const startBtn = $("startBtn");
+const stopBtn = $("stopBtn");
+const statusText = $("statusText");
+const sourceLog = $("sourceLog");
+const targetLog = $("targetLog");
+const targetSection = $("targetSection");
+const bufferInput = $("bufferInput");
+const chunkLog = $("chunkLog");
+const postStopActions = $("postStopActions");
+const minutesBtn = $("minutesBtn");
+const scriptOnlyBtn = $("scriptOnlyBtn");
+const minutesStatus = $("minutesStatus");
+const minutesBox = $("minutesBox");
+const filenameInput = $("filenameInput");
+const exportBtn = $("exportBtn");
+const clearBtn = $("clearBtn");
+const timerInfo = $("timerInfo");
+const chunkCount = $("chunkCount");
+const sessionSelect = $("sessionSelect");
+const sessionNameInput = $("sessionNameInput");
+/* =================================
+상태 저장 및 데이터 이전
+================================= */
+function loadState() {
+try {
+const raw =
+localStorage.getItem(STATE_STORAGE) ||
+localStorage.getItem(LEGACY_STATE_STORAGE) ||
+"{}";
+const data = JSON.parse(raw);
+const sentences =
+Array.isArray(data.sentences) ? data.sentences : [];
+const chunks =
+Array.isArray(data.chunks) ? data.chunks : [];
+let sessions =
+Array.isArray(data.sessions) ? data.sessions : [];
+let activeSessionId = data.activeSessionId || "";
+if (
+!sessions.length &&
+(sentences.length || chunks.length || data.minutes)
+) {
+const id = "legacy-" + Date.now();
+sessions.push({
+id,
+name: "이전 회의",
+startedAt: new Date().toISOString(),
+endedAt: new Date().toISOString(),
+direction: data.sessionDirection || "ko-en",
+translationEnabled:
+data.sessionTranslationEnabled !== false,
+minutes: data.minutes || "",
+finalMode: data.finalMode || ""
+});
+sentences.forEach(s => s.sessionId = id);
+chunks.forEach(c => c.sessionId = id);
+activeSessionId = id;
+}
+if (!activeSessionId && sessions.length) {
+activeSessionId =
+sessions[sessions.length - 1].id;
+}
+sessions.forEach(s => {
+if (!s.name) s.name = "회의";
+});
+sentences.forEach(s => {
+if (!s.sessionId) {
+s.sessionId = activeSessionId;
+}
+});
+chunks.forEach(c => {
+if (!c.sessionId) {
+c.sessionId = activeSessionId;
+}
+});
+return {
+sentences,
+chunks,
+sessions,
+activeSessionId
+};
+} catch {
+return {
+sentences: [],
+chunks: [],
+sessions: [],
+activeSessionId: ""
+};
+}
+}
+let state = loadState();
+let isRunning = false;
+let isFinalizing = false;
+let sessionStartMs = 0;
+let lastChunkMs = 0;
+let tickTimer = null;
+let restartTimer = null;
+let recognition = null;
+let activeRecognitionDirection = "ko-en";
+let isRecognizing = false;
+let sttStartPending = false;
+let wakeLock = null;
+let keepAwake = false;
+let interimTranscript = "";
+let translationQueue = Promise.resolve();
+let mtQueue = Promise.resolve();
+let chunkQueue = Promise.resolve();
+let pendingRecords = [];
+let chunkSequence = 0;
+let sessionDirection = "ko-en";
+let sessionTranslationEnabled = true;
+let sttEndWaiters = [];
+let lastTranslatedSpeech = null;
+let recentTTSOutputs = [];
+let lastAcceptedFinalNorm = "";
+let lastAcceptedFinalAt = 0;
+let isTTSActive = false;
+let filenameManuallyEdited = false;
+/* =================================
+세션 관리
+================================= */
+function getActiveSession() {
+return state.sessions.find(
+s => s.id === state.activeSessionId
+) || null;
+}
+function getSessionSentences(id = state.activeSessionId) {
+return state.sentences.filter(
+s => s.sessionId === id
+);
+}
+function getSessionChunks(id = state.activeSessionId) {
+return state.chunks.filter(
+c => c.sessionId === id
+);
+}
+function makeId() {
+return Date.now().toString(36) +
+Math.random().toString(36).slice(2, 9);
+}
+/* =================================
+날짜 및 파일명
+================================= */
+function formatFileTimestamp(value) {
+const d = value ? new Date(value) : new Date();
+const pad = n => String(n).padStart(2, "0");
+return (
+d.getFullYear() +
+pad(d.getMonth() + 1) +
+pad(d.getDate()) +
+"_" +
+pad(d.getHours()) +
+pad(d.getMinutes()) +
+pad(d.getSeconds())
+);
+}
+function safeFilename(name) {
+return String(name || "회의")
+.trim()
+.replace(/[\\/:*?"<>|]/g, "_")
+.replace(/\s+/g, "_")
+.replace(/_+/g, "_")
+.replace(/^_+|_+$/g, "") || "회의";
+}
+function makeSessionFilename(session) {
+if (!session) return defaultFilename();
+return (
+safeFilename(session.name || "회의") +
+"_" +
+formatFileTimestamp(session.startedAt)
+);
+}
+function defaultFilename() {
+return "meeting_" + formatFileTimestamp(new Date());
+}
+function syncFilenameFromSession() {
+const session = getActiveSession();
+filenameInput.value = session
+? makeSessionFilename(session)
+: defaultFilename();
+filenameManuallyEdited = false;
+}
+function getExportFilename() {
+const session = getActiveSession();
+const base = filenameInput.value.trim() ||
+makeSessionFilename(session);
+return safeFilename(
+base.replace(/\.txt$/i, "")
+);
+}
+/* =================================
+세션 생성
+================================= */
+function createSession(
+direction,
+translationEnabled,
+initialBuffer = ""
+) {
+const session = {
+id: makeId(),
+name: sessionNameInput.value.trim() || "회의",
+startedAt: new Date().toISOString(),
+endedAt: "",
+direction,
+translationEnabled,
+minutes: "",
+finalMode: ""
+};
+state.sessions.push(session);
+state.activeSessionId = session.id;
+sessionDirection = direction;
+activeRecognitionDirection = direction;
+lastAcceptedFinalNorm = "";
+lastAcceptedFinalAt = 0;
+recentTTSOutputs = [];
+sessionTranslationEnabled = translationEnabled;
+sessionNameInput.value = session.name;
+bufferInput.value = initialBuffer;
+localStorage.setItem(
+"studio_session_name_draft_v21",
+session.name
+);
+filenameManuallyEdited = false;
+saveBuffer();
+saveState();
+updateSessionSelector();
+syncFilenameFromSession();
+return session;
+}
+/* =================================
+세션 목록
+================================= */
+function updateSessionSelector() {
+sessionSelect.innerHTML = "";
+if (!state.sessions.length) {
+const option = document.createElement("option");
+option.value = "";
+option.textContent = "새 회의 시작 전";
+sessionSelect.appendChild(option);
+return;
+}
+const sessions = [...state.sessions].reverse();
+sessions.forEach(s => {
+const option = document.createElement("option");
+option.value = s.id;
+const date = new Date(s.startedAt)
+.toLocaleString("ko-KR");
+const status = s.endedAt
+? "종료"
+: "진행 기록";
+option.textContent =
+`${s.name || "회의"} · ${date} · ${status}`;
+sessionSelect.appendChild(option);
+});
+sessionSelect.value = state.activeSessionId;
+}
+/* =================================
+세션 화면
+================================= */
+function updateSessionView() {
+const session = getActiveSession();
+lastTranslatedSpeech = null;
+lastAcceptedFinalNorm = "";
+lastAcceptedFinalAt = 0;
+recentTTSOutputs = [];
+repeatLastSpeechBtn.disabled = true;
+if (
+"speechSynthesis" in window
+) {
+speechSynthesis.cancel();
+}
+if (session) {
+directionEl.value =
+session.direction || "ko-en";
+translationMode.value =
+session.translationEnabled === false ? "off" : "on";
+sessionDirection = directionEl.value;
+sessionTranslationEnabled =
+translationMode.value === "on";
+sessionNameInput.value =
+session.name || "회의";
+minutesBox.value =
+session.minutes || "";
+bufferInput.value =
+loadBufferForSession(session);
+syncFilenameFromSession();
+} else {
+directionEl.value =
+localStorage.getItem("studio_direction_v9") || "ko-en";
+translationMode.value =
+localStorage.getItem("studio_translation_v9") || "on";
+sessionNameInput.value =
+localStorage.getItem("studio_session_name_draft_v21") || "";
+minutesBox.value = "";
+bufferInput.value =
+localStorage.getItem(BUFFER_STORAGE) || "";
+sessionDirection = directionEl.value;
+sessionTranslationEnabled =
+translationMode.value === "on";
+syncFilenameFromSession();
+}
+updateTranslationUI();
+renderAll();
+postStopActions.hidden =
+!(session && session.endedAt);
+updateTimerIdle();
+restoreLastSpeech();
+}
+/* =================================
+마지막 번역 복구
+================================= */
+function restoreLastSpeech() {
+const session = getActiveSession();
+if (!session) return;
+const sentences =
+getSessionSentences(session.id);
+const last = [...sentences].reverse().find(s =>
+s.dst &&
+s.dst !== "번역 중..." &&
+s.dst !== "번역 실패"
+);
+if (last) {
+lastTranslatedSpeech = {
+text: last.dst,
+direction: last.direction || session.direction
+};
+repeatLastSpeechBtn.disabled = false;
+}
+}
+/* =================================
+세션 변경
+================================= */
+sessionSelect.addEventListener("change", () => {
+if (isRunning || isFinalizing) return;
+state.activeSessionId = sessionSelect.value;
+pendingRecords = [];
+filenameManuallyEdited = false;
+updateSessionView();
+saveState();
+});
+/* =================================
+회의명 변경
+================================= */
+sessionNameInput.addEventListener("change", () => {
+if (isRunning || isFinalizing) return;
+const name =
+sessionNameInput.value.trim() || "회의";
+sessionNameInput.value = name;
+localStorage.setItem(
+"studio_session_name_draft_v21",
+name
+);
+const session = getActiveSession();
+if (session) {
+session.name = name;
+saveState();
+updateSessionSelector();
+}
+if (!filenameManuallyEdited) {
+syncFilenameFromSession();
+}
+});
+/* =================================
+경과 시간
+================================= */
+function fmtDuration(ms) {
+const sec = Math.max(
+0,
+Math.floor(ms / 1000)
+);
+const h = Math.floor(sec / 3600);
+const m = Math.floor((sec % 3600) / 60);
+const s = sec % 60;
+const pad = n => String(n).padStart(2, "0");
+return h > 0
+? `${pad(h)}:${pad(m)}:${pad(s)}`
+: `${pad(m)}:${pad(s)}`;
+}
+function updateTimerIdle() {
+if (isRunning) return;
+const session = getActiveSession();
+const interval =
+[2, 5, 10].includes(Number(chunkIntervalEl.value)) ? Number(chunkIntervalEl.value) : 10;
+if (session && session.startedAt) {
+const start =
+new Date(session.startedAt).getTime();
+const end = session.endedAt
+? new Date(session.endedAt).getTime()
+: Date.now();
+timerInfo.textContent =
+`경과 ${fmtDuration(end - start)} / 다음 구간 ${String(interval).padStart(2,"0")}:00`;
+} else {
+timerInfo.textContent =
+`경과 00:00 / 다음 구간 ${String(interval).padStart(2,"0")}:00`;
+}
+}
+/* =================================
+저장
+================================= */
+function saveState() {
+try {
+localStorage.setItem(
+STATE_STORAGE,
+JSON.stringify(state)
+);
+} catch {
+statusText.textContent =
+"LocalStorage 저장 공간이 부족합니다. 긴급 백업을 진행해 주세요.";
+}
+}
+function bufferStorageKey(session = getActiveSession()) {
+return session
+? BUFFER_PREFIX + session.id
+: BUFFER_STORAGE;
+}
+function loadBufferForSession(session) {
+if (!session) {
+return localStorage.getItem(BUFFER_STORAGE) || "";
+}
+const key = bufferStorageKey(session);
+const saved = localStorage.getItem(key);
+if (saved !== null) return saved;
+if (String(session.id).startsWith("legacy-")) {
+return localStorage.getItem(BUFFER_STORAGE) || "";
+}
+return "";
+}
+function saveBuffer() {
+try {
+localStorage.setItem(
+bufferStorageKey(),
+bufferInput.value
+);
+} catch {}
+}
+bufferInput.addEventListener("input", saveBuffer);
+/* =================================
+초기 설정
+================================= */
+apiKeyInput.value =
+localStorage.getItem(KEY_STORAGE) || "";
+minutesModelMode.value =
+localStorage.getItem("studio_minutes_model_v10") || "auto";
+directionEl.value =
+localStorage.getItem("studio_direction_v9") || "ko-en";
+translationMode.value =
+localStorage.getItem("studio_translation_v9") || "on";
+chunkRefineMode.value =
+localStorage.getItem("studio_chunk_refine_v9") || "off";
+chunkIntervalEl.value =
+localStorage.getItem("studio_chunk_interval_v9") || "10";
+toneEl.value =
+localStorage.getItem("studio_tone_v9") || "business";
+voiceOutputMode.value =
+localStorage.getItem("studio_voice_output_v21") || "off";
+/* =================================
+설정 저장
+================================= */
+function saveSettings() {
+try {
+localStorage.setItem(
+"studio_direction_v9",
+directionEl.value
+);
+localStorage.setItem(
+"studio_translation_v9",
+translationMode.value
+);
+localStorage.setItem(
+"studio_chunk_refine_v9",
+chunkRefineMode.value
+);
+localStorage.setItem(
+"studio_chunk_interval_v9",
+chunkIntervalEl.value
+);
+localStorage.setItem(
+"studio_tone_v9",
+toneEl.value
+);
+localStorage.setItem(
+"studio_minutes_model_v10",
+minutesModelMode.value
+);
+localStorage.setItem(
+"studio_voice_output_v21",
+voiceOutputMode.value
+);
+} catch {}
+updateTimerIdle();
+}
+[
+directionEl,
+translationMode,
+chunkRefineMode,
+chunkIntervalEl,
+toneEl,
+minutesModelMode,
+voiceOutputMode
+].forEach(el => {
+el.addEventListener("change", saveSettings);
+});
+// 회의 중 번역 방향 변경: 기존 인식 세션을 정상 종료한 뒤 새 언어로 재시작합니다.
+directionEl.addEventListener("change", () => {
+  const nextDirection = directionEl.value;
+  if (nextDirection !== "ko-en" && nextDirection !== "en-ko") return;
+  sessionDirection = nextDirection;
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const session = getActiveSession();
+  if (session && !session.endedAt) {
+    session.direction = nextDirection;
+    saveState();
+  }
+  if (!isRunning || !recognition) return;
+  clearTimeout(restartTimer);
+  restartTimer = null;
+  if (isRecognizing || sttStartPending) {
+    try {
+      recognition.stop();
+    } catch {
+      isRecognizing = false;
+      sttStartPending = false;
+      scheduleSTTRestart(600);
+    }
+  } else {
+    scheduleSTTRestart(180);
+  }
+  statusText.textContent = nextDirection === "ko-en"
+    ? "통역 방향 변경: 한국어 → 영어 (새 인식부터 적용)"
+    : "통역 방향 변경: 영어 → 한국어 (새 인식부터 적용)";
+});
+/* =================================
+파일명 수동 변경
+================================= */
+filenameInput.value = defaultFilename();
+filenameInput.addEventListener("input", () => {
+filenameManuallyEdited = true;
+});
+/* =================================
+화면 출력
+================================= */
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+function nowClock() {
+  return new Date().toLocaleTimeString("ko-KR", { hour12: false });
+}
+function getLanguages(direction = sessionDirection) {
+  const [src, dst] = direction.split("-");
+  return { src, dst };
+}
+function updateTranslationUI() {
+  targetSection.hidden = translationMode.value !== "on";
+}
+function updateCounts() {
+  const sentences = getSessionSentences();
+  const chunks = getSessionChunks();
+  chunkCount.textContent = `문장 ${sentences.length}건 · 구간 ${chunks.length}건`;
+}
+function makeLogRow(time, text, id = "") {
+  const row = document.createElement("div");
+  row.className = "line-item";
+  const timeNode = document.createElement("span");
+  timeNode.className = "line-time";
+  timeNode.textContent = `[${time || ""}]`;
+  const textNode = document.createElement("span");
+  textNode.className = "line-text";
+  if (id) textNode.id = `dst-${id}`;
+  textNode.textContent = text || "";
+  row.append(timeNode, textNode);
+  return row;
+}
+function renderLogs(stickToBottom = true) {
+  const sentences = getSessionSentences();
+  sourceLog.replaceChildren();
+  targetLog.replaceChildren();
+  if (!sentences.length) {
+    const sourceEmpty = document.createElement("div");
+    sourceEmpty.className = "empty";
+    sourceEmpty.textContent = "음성인식 대기 중...";
+    const targetEmpty = document.createElement("div");
+    targetEmpty.className = "empty";
+    targetEmpty.textContent = "번역 대기 중...";
+    sourceLog.appendChild(sourceEmpty);
+    targetLog.appendChild(targetEmpty);
+  } else {
+    sentences.forEach(item => {
+      sourceLog.appendChild(makeLogRow(item.time, item.src));
+      targetLog.appendChild(makeLogRow(item.time, item.dst || "번역 대기", item.id));
+    });
+  }
+  renderInterim();
+  updateCounts();
+  if (stickToBottom) {
+    sourceLog.scrollTop = sourceLog.scrollHeight;
+    targetLog.scrollTop = targetLog.scrollHeight;
+  }
+}
+function renderInterim() {
+  const previous = sourceLog.querySelector(".live-item");
+  if (previous) previous.remove();
+  if (!interimTranscript.trim()) return;
+  const live = document.createElement("div");
+  live.className = "live-item";
+  const dot = document.createElement("span");
+  dot.className = "live-dot";
+  dot.textContent = "●";
+  const time = document.createElement("span");
+  time.className = "line-time";
+  time.textContent = `[${nowClock()}]`;
+  const text = document.createElement("span");
+  text.textContent = interimTranscript;
+  live.append(dot, time, text);
+  sourceLog.appendChild(live);
+  sourceLog.scrollTop = sourceLog.scrollHeight;
+}
+function appendSentenceToLogs(item) {
+  if (item.sessionId !== state.activeSessionId) return;
+  if (sourceLog.querySelector(".empty")) sourceLog.replaceChildren();
+  if (targetLog.querySelector(".empty")) targetLog.replaceChildren();
+  sourceLog.appendChild(makeLogRow(item.time, item.src));
+  targetLog.appendChild(makeLogRow(item.time, item.dst || "번역 대기", item.id));
+  sourceLog.scrollTop = sourceLog.scrollHeight;
+  targetLog.scrollTop = targetLog.scrollHeight;
+  updateCounts();
+}
+function updateSentenceTranslationDOM(item) {
+  const node = document.getElementById(`dst-${item.id}`);
+  if (node) node.textContent = item.dst || "";
+}
+function renderChunks(stickToBottom = true) {
+  const chunks = getSessionChunks();
+  chunkLog.textContent = chunks.map((c, i) => {
+    const src = c.refinedSource || c.raw || "";
+    const dst = c.refinedTranslation || "";
+    const elapsed = c.elapsedSec != null ? ` (${c.elapsedSec}s)` : "";
+    return `【${c.label || "구간 " + (i + 1)}】\n\n[원문/정제]\n${src}\n\n${dst ? "[번역]\n" + dst + "\n\n" : ""}처리: ${c.engine || "기록 보존"}${elapsed}`;
+  }).join("\n\n================================\n\n") || "구간별 AI 정제 기록 대기 중...";
+  updateCounts();
+  if (stickToBottom) chunkLog.scrollTop = chunkLog.scrollHeight;
+}
+function renderAll() {
+  renderLogs();
+  renderChunks();
+  const session = getActiveSession();
+  minutesBox.value = session ? session.minutes || "" : "";
+}
+/* =================================
+API 키
+================================= */
+saveKeyBtn.addEventListener("click", () => {
+const key = apiKeyInput.value.trim();
+if (!key) {
+statusText.textContent =
+"저장할 API 키를 입력해 주세요.";
+return;
+}
+localStorage.setItem(KEY_STORAGE, key);
+statusText.textContent =
+"개인 Gemini API 키가 저장되었습니다.";
+});
+clearKeyBtn.addEventListener("click", () => {
+localStorage.removeItem(KEY_STORAGE);
+apiKeyInput.value = "";
+statusText.textContent =
+"Gemini API 키가 삭제되었습니다.";
+});
+/* =================================
+네트워크
+================================= */
+async function fetchWithTimeout(
+url,
+options = {},
+timeout = 45000
+) {
+const controller = new AbortController();
+const timer = setTimeout(
+() => controller.abort(),
+timeout
+);
+try {
+return await fetch(url, {
+...options,
+signal: controller.signal
+});
+} catch (error) {
+if (error.name === "AbortError") {
+throw new Error("요청 시간 초과");
+}
+throw error;
+} finally {
+clearTimeout(timer);
+}
+}
+function sleep(ms) {
+return new Promise(resolve =>
+setTimeout(resolve, ms)
+);
+}
+function getApiKey() {
+return apiKeyInput.value.trim() ||
+localStorage.getItem(KEY_STORAGE);
+}
+/* =================================
+Gemini API
+================================= */
+async function requestGeminiModel(
+model,
+prompt,
+options = {}
+) {
+const apiKey = getApiKey();
+if (!apiKey) {
+throw new Error("Gemini API 키가 없습니다.");
+}
+const maxOutputTokens =
+options.maxOutputTokens || 2048;
+const timeoutMs =
+options.timeoutMs || 45000;
+for (let attempt = 0; attempt < 2; attempt++) {
+const res = await fetchWithTimeout(
+`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+{
+method: "POST",
+headers: {
+"Content-Type": "application/json",
+"x-goog-api-key": apiKey
+},
+body: JSON.stringify({
+contents: [
+{
+role: "user",
+parts: [{ text: prompt }]
+}
+],
+generationConfig: {
+temperature: 0.2,
+maxOutputTokens
+}
+})
+},
+timeoutMs
+);
+const data =
+await res.json().catch(() => ({}));
+if (!res.ok) {
+const message =
+data.error?.message || "Gemini 요청 실패";
+const error = new Error(
+  `${model} (HTTP ${res.status}): ${message}`
+);
+error.status = res.status;
+if (
+(res.status === 429 || res.status === 503) &&
+attempt === 0
+) {
+await sleep(
+res.status === 429 ? 1200 : 800
+);
+continue;
+}
+throw error;
+}
+const text = data.candidates?.[0]
+?.content?.parts
+?.map(p => p.text || "")
+.join("")
+.trim() || "";
+if (!text) {
+throw new Error(
+  `${model}: 응답 내용이 비어 있습니다.`
+);
+}
+return { text, model, truncated: data.candidates?.[0]?.finishReason === "MAX_TOKENS" };
+}
+throw new Error("Gemini 요청 재시도 실패");
+}
+/* =================================
+사용 제한 감지
+================================= */
+function isFallbackEligible(error) {
+const status = error.status || 0;
+if (
+status === 429 ||
+status === 503 ||
+status === 404
+) {
+return true;
+}
+if (
+status === 403 &&
+/quota|rate limit|resource exhausted/i.test(error.message)
+) {
+return true;
+}
+return /RESOURCE_EXHAUSTED|quota exceeded|rate limit|overloaded|no longer available|model not found/i
+.test(error.message || "");
+}
+/* =================================
+회의록 모델 자동 선택
+================================= */
+async function callGeminiForMinutes(prompt) {
+if (minutesModelMode.value === "lite") {
+return requestGeminiModel(
+MODEL_LITE,
+prompt,
+{
+maxOutputTokens: 16384,
+timeoutMs: 120000
+}
+);
+}
+try {
+return await requestGeminiModel(
+MODEL_FLASH,
+prompt,
+{
+maxOutputTokens: 16384,
+timeoutMs: 120000
+}
+);
+} catch (error) {
+
+minutesStatus.textContent =
+"⚠️ 3.8 Flash 오류. 3.5 Flash-Lite로 자동 전환합니다.";
+minutesStatus.className =
+"action-status loading";
+const fallback = await requestGeminiModel(
+MODEL_LITE,
+prompt,
+{
+maxOutputTokens: 16384,
+timeoutMs: 120000
+}
+);
+return {
+...fallback,
+fallbackFrom: MODEL_FLASH
+};
+}
+}
+/* =================================
+STT 문장 병합
+================================= */
+function mergeBrokenLines(text) {
+const lines = String(text || "")
+.split(/\r?\n/)
+.map(l => l.trim().replace(/^[,.\s]+/, ""))
+.filter(Boolean);
+if (!lines.length) return "";
+const merged = [];
+for (const line of lines) {
+if (!merged.length) {
+merged.push(line);
+continue;
+}
+const prev =
+merged[merged.length - 1];
+const complete =
+/[.!?。？！]$/.test(prev);
+if (!complete) {
+merged[merged.length - 1] =
+`${prev} ${line}`.replace(/\s{2,}/g, " ");
+} else {
+merged.push(line);
+}
+}
+return merged.join("\n");
+}
+/* =================================
+무료 번역
+================================= */
+function showDiag(error) {
+  const kind = error?.name === "AbortError" ? "시간 초과" : error?.name === "TypeError" ? "연결 차단" : "오류";
+  showEngine("온라인");
+  document.getElementById("engineLabel").textContent =
+    `번역 실패 (${kind}) ${error?.name}: ${error?.message} / 접속 ${location.protocol}//${location.host} / 인터넷 ${navigator.onLine ? "연결" : "끊김"} / ${navigator.userAgent.match(/(CriOS|Version|Chrome)\/[\d.]+/)?.[0] || ""}`;
+}
+function showEngine(name) {
+  let label = document.getElementById("engineLabel");
+  if (!label) {
+    label = document.createElement("div");
+    label.id = "engineLabel";
+    label.style.cssText = "font-size:13px;opacity:.75;margin:4px 0;";
+    statusText.after(label);
+  }
+  label.textContent = `번역: ${name}`;
+}
+const builtIn = {};
+function getBuiltInTranslator(direction) {
+  if (!("Translator" in self)) return null;
+  if (!builtIn[direction]) {
+    const [sourceLanguage, targetLanguage] = direction.split("-");
+    const entry = builtIn[direction] = { ready: null };
+    Translator.create({ sourceLanguage, targetLanguage })
+      .then(t => entry.ready = t)
+      .catch(() => delete builtIn[direction]);
+  }
+  return builtIn[direction].ready;
+}
+async function translateSentence(sentence, direction) {
+  const local = getBuiltInTranslator(direction);
+  if (local) {
+    try {
+      const result = await local.translate(sentence);
+      showEngine("Chrome 내장");
+      return result;
+    } catch {}
+  }
+  const result = await translateSentenceGoogleFree(sentence, direction);
+  showEngine("온라인");
+  return result;
+}
+async function translateSentenceGoogleFree(
+sentence,
+direction = sessionDirection
+) {
+const { src, dst } = getLanguages(direction);
+const params = new URLSearchParams({
+client: "gtx",
+sl: src,
+tl: dst,
+dt: "t",
+q: sentence
+});
+for (let attempt = 0; attempt < 2; attempt++) {
+try {
+const res = await fetchWithTimeout(
+"https://translate.googleapis.com/translate_a/single?" +
+params.toString(),
+{},
+12000
+);
+if (!res.ok) {
+throw new Error(`서버 오류 ${res.status}`);
+}
+const data = await res.json();
+const translated =
+Array.isArray(data?.[0])
+? data[0].map(item => item[0] || "").join("")
+: "";
+if (!translated.trim()) {
+throw new Error("번역 결과 없음");
+}
+return translated.trim();
+} catch (error) {
+if (attempt === 0) {
+await sleep(500);
+continue;
+}
+throw error;
+}
+}
+throw new Error("번역 실패");
+}
+/* =================================
+V2.3 진단판 음성 출력
+================================= */
+function outputTranslationVoice(text, direction = sessionDirection, force = false) {
+  const clean = String(text || "").trim();
+  if (!clean) return;
+  lastTranslatedSpeech = { text: clean, direction };
+  repeatLastSpeechBtn.disabled = false;
+  if (!force && voiceOutputMode.value === "off") return;
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+    statusText.textContent = "이 브라우저는 음성 출력을 지원하지 않습니다.";
+    return;
+  }
+  const { dst } = getLanguages(direction);
+  const utterance = new SpeechSynthesisUtterance(clean);
+  utterance.lang = dst === "en" ? "en-US" : "ko-KR";
+  utterance.rate = 1.0;
+  utterance.pitch = 1.0;
+  utterance.volume = 0.88;
+  const voices = speechSynthesis.getVoices();
+  const targetLang = utterance.lang.toLowerCase();
+  const selectedVoice = voices.find(v => v.lang.toLowerCase() === targetLang)
+    || voices.find(v => v.lang.toLowerCase().startsWith(dst));
+  if (selectedVoice) utterance.voice = selectedVoice;
+  // Web Speech API does not expose microphone echo cancellation controls.
+  // Remember recent TTS text so exact/near-exact loopback recognition can be filtered.
+  recentTTSOutputs.push({ text: normalizeText(clean), at: Date.now() });
+  recentTTSOutputs = recentTTSOutputs.filter(item => Date.now() - item.at < 12000).slice(-8);
+  utterance.onstart = () => { isTTSActive = true; if (voiceOutputMode.value === "speaker" && isRunning && recognition) { try { recognition.abort(); } catch {} } };
+  utterance.onend = () => { isTTSActive = false; scheduleSTTRestart(400); };
+  utterance.onerror = () => { isTTSActive = false; };
+  // 번역 음성이 다시 인식되지 않도록 읽는 동안 인식을 멈춥니다.
+  speechSynthesis.speak(utterance);
+}
+/* =================================
+마지막 번역 다시 듣기
+================================= */
+repeatLastSpeechBtn.addEventListener("click", () => {
+if (!lastTranslatedSpeech) return;
+outputTranslationVoice(
+lastTranslatedSpeech.text,
+lastTranslatedSpeech.direction,
+true
+);
+});
+/* =================================
+음성 출력 설정
+================================= */
+voiceOutputMode.addEventListener("change", () => {
+if (voiceOutputMode.value === "off") {
+if ("speechSynthesis" in window) {
+speechSynthesis.cancel();
+}
+}
+saveSettings();
+});
+if (
+!("speechSynthesis" in window) ||
+typeof SpeechSynthesisUtterance === "undefined"
+) {
+voiceOutputMode.disabled = true;
+repeatLastSpeechBtn.disabled = true;
+}
+/* =================================
+중복 방지
+================================= */
+function normalizeText(text) {
+  return String(text || "")
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]/gu, "");
+}
+function isRecentTTSLoopback(text) {
+  const normalized = normalizeText(text);
+  if (normalized.length < 5) return false;
+  const now = Date.now();
+  recentTTSOutputs = recentTTSOutputs.filter(item => now - item.at < 12000);
+  return recentTTSOutputs.some(item => {
+    const spoken = item.text;
+    if (!spoken) return false;
+    if (spoken === normalized) return true;
+    const shorter = Math.min(spoken.length, normalized.length);
+    const longer = Math.max(spoken.length, normalized.length);
+    if (shorter < 12 || shorter / longer < 0.86) return false;
+    return spoken.includes(normalized) || normalized.includes(spoken);
+  });
+}
+async function handleFinalSentence(sentence, context = {}) {
+  const clean = String(sentence || "").trim();
+  if (!clean) return;
+  if (isRecentTTSLoopback(clean)) return;
+  const session = getActiveSession();
+  if (!session) return;
+  const direction = context.direction || sessionDirection;
+  const translationEnabled = context.translationEnabled ?? sessionTranslationEnabled;
+  const normalized = normalizeText(clean);
+  const now = Date.now();
+  // Drop only immediate repeated finals. A later identical statement is retained.
+  if (normalized && normalized === lastAcceptedFinalNorm && now - lastAcceptedFinalAt < 7000) {
+    return;
+  }
+  const sentences = getSessionSentences(session.id);
+  const last = sentences[sentences.length - 1];
+  if (last && normalizeText(last.src) === normalized &&
+      (!last.createdAt || now - last.createdAt < 12000)) {
+    lastAcceptedFinalNorm = normalized;
+    lastAcceptedFinalAt = now;
+    return;
+  }
+  lastAcceptedFinalNorm = normalized;
+  lastAcceptedFinalAt = now;
+  const item = {
+    id: makeId(),
+    sessionId: session.id,
+    time: nowClock(),
+    createdAt: now,
+    direction,
+    translationEnabled,
+    src: clean,
+    dst: translationEnabled ? "번역 중..." : ""
+  };
+  state.sentences.push(item);
+  pendingRecords.push(item);
+  bufferInput.value = (bufferInput.value + (bufferInput.value ? "\n" : "") + clean).trim();
+  saveBuffer();
+  saveState();
+  appendSentenceToLogs(item);
+  if (!translationEnabled) return;
+  mtQueue = mtQueue.then(async () => {
+    try { item.dst = await translateSentence(clean, direction); }
+    catch (error) { item.dst = `번역 실패 [진단] ${error?.name}: ${error?.message} / ${location.protocol}//${location.host} / ${navigator.onLine ? "온라인" : "오프라인"}`; }
+    saveState();
+    updateSentenceTranslationDOM(item);
+    if (!item.dst.startsWith("번역 실패")) outputTranslationVoice(item.dst, direction);
+  }).catch(() => {});
+}
+/* =================================
+AI 정제 결과 추출
+================================= */
+function extractRefinedSource(text, fallbackRaw) {
+const clean = String(text || "")
+.replace(/```json/gi, "")
+.replace(/```/g, "")
+.trim();
+const start = clean.indexOf("{");
+const end = clean.lastIndexOf("}");
+if (start >= 0 && end > start) {
+try {
+const parsed = JSON.parse(
+clean.slice(start, end + 1)
+);
+if (
+parsed &&
+typeof parsed.refinedSource === "string" &&
+parsed.refinedSource.trim()
+) {
+return parsed.refinedSource.trim();
+}
+} catch {}
+}
+const match = clean.match(
+/"refinedSource"\s*:\s*"([\s\S]*?)"\s*}/
+);
+if (match && match[1]) {
+return match[1]
+.replace(/\n/g, "\n")
+.replace(/\"/g, '"')
+.trim();
+}
+if (!clean.startsWith("{") && clean.length > 0) {
+return clean;
+}
+return fallbackRaw;
+}
+/* =================================
+구간별 기록
+================================= */
+function takeSegment() {
+const session = getActiveSession();
+const snapshot = {
+sessionId: session?.id || "",
+raw: bufferInput.value.trim(),
+records: pendingRecords.slice(),
+translationEnabled: sessionTranslationEnabled,
+direction: sessionDirection,
+refineEnabled: chunkRefineMode.value === "on"
+};
+bufferInput.value = "";
+pendingRecords = [];
+saveBuffer();
+return snapshot;
+}
+/* =================================
+AI 구간 정제
+================================= */
+async function refineChunk(snapshot, label, order) {
+const rawOriginal = snapshot.raw.trim();
+if (!rawOriginal) return;
+const raw = mergeBrokenLines(rawOriginal);
+const startedAt = Date.now();
+const translatedText =
+snapshot.translationEnabled
+? snapshot.records
+.map(r => r.dst)
+.filter(d =>
+d &&
+d !== "번역 중..." &&
+d !== "번역 실패"
+)
+.join("\n")
+: "";
+let refinedSource = raw;
+let refinedTranslation = translatedText;
+let engine = "기록 보존 (AI 정제 OFF)";
+const shouldRefine = snapshot.refineEnabled;
+const apiKey = getApiKey();
+if (shouldRefine && apiKey) {
+statusText.textContent =
+`${label} Gemini 3.5 Flash-Lite 정제 중...`;
+const pieces = [];
+for (let rest = raw; rest; ) {
+  let cut = rest.length > 5000 ? Math.max(rest.lastIndexOf("\n", 5000), rest.lastIndexOf(" ", 5000)) : rest.length;
+  if (cut <= 0) cut = 5000;
+  pieces.push(rest.slice(0, cut));
+  rest = rest.slice(cut).trim();
+}
+const results = [];
+const translations = [];
+let failed = 0;
+let mtFailed = 0;
+const dirs = [...new Set(snapshot.records.map(r => r.direction).filter(Boolean))];
+if (!dirs.length) dirs.push(snapshot.direction);
+const target = dirs.length > 1 ? "한국어 문장은 영어로, 영어 문장은 한국어로" : dirs[0] === "ko-en" ? "영어로" : "한국어로";
+for (const piece of pieces) {
+const prompt = [
+"당신은 전문 회의 STT 교정자입니다.",
+"요약은 하지 마세요.",
+snapshot.translationEnabled ? `원문을 교정한 뒤, 교정된 원문 전체를 ${target} 빠짐없이 자연스럽게 번역해 refinedTranslation에 넣으세요. refinedSource는 원문 언어를 유지하세요.` : "번역하지 마세요.",
+"다음 규칙을 지키세요.",
+"1. 끊어진 줄바꿈과 조각 문장을 자연스럽게 연결하세요.",
+"2. 음성인식 발음 오류, 깨진 형태소, 명백한 오탈자를 교정하세요.",
+"3. 전체 문맥을 참고하여 문장을 자연스럽게 만드세요.",
+"4. 숫자, 단위, 날짜, 수량, 담당자, 고유명사는 임의로 변경하지 마세요.",
+"5. 원문에 없는 내용을 추가하지 마세요.",
+snapshot.translationEnabled ? '반드시 JSON으로 출력하세요: {"refinedSource":"교정된 원문","refinedTranslation":"교정 원문의 번역"}' : '반드시 JSON으로 출력하세요: {"refinedSource":"교정된 원문"}',
+"",
+piece
+].join("\n");
+try {
+  const result = await requestGeminiModel(MODEL_LITE, prompt, { maxOutputTokens: 8192, timeoutMs: 60000 });
+  if (result.truncated) throw new Error("출력 잘림");
+  results.push(extractRefinedSource(result.text, piece));
+  if (snapshot.translationEnabled) {
+    let translated = "";
+    try { translated = JSON.parse(result.text.match(/\{[\s\S]*\}/)[0]).refinedTranslation || ""; } catch {}
+    if (translated.trim()) translations.push(translated.trim()); else mtFailed++;
+  }
+} catch (error) {
+  failed++;
+  mtFailed++;
+  results.push(piece);
+}
+}
+refinedSource = results.join("\n");
+engine = failed ? `정제 실패 ${failed}/${pieces.length} 부분 - 원문 보존` : "Gemini 3.5 Flash-Lite";
+if (snapshot.translationEnabled) {
+  if (!mtFailed) refinedTranslation = translations.join("\n");
+  else engine += " · 재번역 실패, 실시간 번역 사용";
+}
+} else if (shouldRefine && !apiKey) {
+engine = "AI 정제 생략 (API 키 없음)";
+}
+const elapsedSec = Math.max(
+0.1,
+Number(((Date.now() - startedAt) / 1000).toFixed(1))
+);
+state.chunks.push({
+sessionId: snapshot.sessionId,
+order,
+label,
+raw,
+refinedSource,
+refinedTranslation,
+translationEnabled: snapshot.translationEnabled,
+direction: snapshot.direction,
+directions: [...new Set(snapshot.records.map(r => r.direction).filter(Boolean))],
+engine,
+elapsedSec
+});
+saveState();
+renderChunks();
+if (shouldRefine) {
+statusText.textContent =
+`${label} ${engine} (${elapsedSec}초)`;
+}
+}
+/* =================================
+구간 대기열
+================================= */
+function enqueueChunk(snapshot, label, order) {
+if (!snapshot.raw.trim()) {
+return chunkQueue;
+}
+const waitTranslation = translationQueue.then(() => mtQueue);
+chunkQueue = chunkQueue.then(async () => {
+await waitTranslation;
+await refineChunk(snapshot, label, order);
+}).catch(error => {
+statusText.textContent =
+"구간 처리 오류: " + error.message;
+});
+return chunkQueue;
+}
+/* =================================
+회의 기록 통합
+================================= */
+function getMergedTexts() {
+const session = getActiveSession();
+if (!session) {
+return {
+source: "",
+translation: ""
+};
+}
+const chunks = getSessionChunks(session.id)
+.map((c, i) => ({
+...c,
+_order: c.order || i + 1
+}))
+.sort((a, b) => a._order - b._order);
+const source = chunks
+.map(c => c.refinedSource || c.raw || "")
+.filter(Boolean)
+.join("\n\n");
+const translation = chunks
+.map(c => c.refinedTranslation || "")
+.filter(Boolean)
+.join("\n\n");
+if (!source.trim()) {
+return {
+source: mergeBrokenLines(
+getSessionSentences(session.id)
+.map(s => s.src)
+.join("\n")
+),
+translation: getSessionSentences(session.id)
+.map(s => s.dst)
+.filter(d =>
+d &&
+d !== "번역 중..." &&
+d !== "번역 실패"
+)
+.join("\n")
+};
+}
+return { source, translation };
+}
+/* =================================
+회의록 상태
+================================= */
+function setMinutesStatus(message, type = "info") {
+minutesStatus.textContent = message;
+minutesStatus.className = "action-status";
+if (type !== "info") {
+minutesStatus.classList.add(type);
+}
+}
+/* =================================
+최종 AI 회의록
+================================= */
+async function buildFinalMinutes() {
+  if (isRunning || isFinalizing) {
+    setMinutesStatus("회의 종료 후 다시 실행해 주세요.", "error");
+    return;
+  }
+  absorbManualText();
+  const session = getActiveSession();
+  if (!session) {
+    setMinutesStatus("회의 기록이 없습니다.", "error");
+    return;
+  }
+  
+  const merged = getMergedTexts();
+  if (!merged.source.trim()) {
+    setMinutesStatus("회의 기록이 없습니다.", "error");
+    return;
+  }
+  const direction = session.direction || "ko-en";
+  const { src, dst } = getLanguages(direction);
+  const translationEnabled = session.translationEnabled !== false;
+  const outputLanguage = "한국어";
+  const sentenceDirections = [...new Set(getSessionSentences(session.id).map(item => item.direction).filter(Boolean))];
+  const hasMixedDirections = sentenceDirections.length > 1;
+  const useTranslationOnly = !hasMixedDirections && translationEnabled && src === "en" && dst === "ko" && Boolean(merged.translation.trim());
+  const inputBody = merged.source;
+  const toneDesc = toneEl.value === "business"
+    ? "전문적인 비즈니스 회의체"
+    : "간결하고 자연스러운 대화체";
+  const prompt = [
+    "당신은 전문적인 기업 회의록 작성자입니다.",
+    "전체 내용을 하나의 연속된 회의로 분석하세요.",
+    `작성 언어: ${outputLanguage}`,
+    `문체: ${toneDesc}`,
+    hasMixedDirections
+      ? "회의 중 한국어↔영어 통역 방향이 바뀌었습니다. 원문에는 한국어와 영어가 섞여 있을 수 있으므로 문맥을 확인하고 최종 회의록은 한국어로 통일하세요."
+      : "회의 중 설정된 통역 방향을 기준으로 원문과 번역을 구분하세요.",
+    "원문에 없는 내용은 추측하거나 만들어내지 마세요.",
+    "숫자, 날짜, 금액, 담당자, 일정은 임의로 변경하지 마세요.",
+    "확인할 수 없는 정보는 미정으로 표시하세요.",
+    "다음 항목을 중심으로 간결하고 정확하게 작성하세요.",
+    "",
+    "【1. 회의 개요】",
+    "【2. 핵심 요약】",
+    "【3. 주요 논의 사항】",
+    "【4. 결정 사항】",
+    "【5. 실행 과제 (담당자·기한)】",
+    "【6. 리스크 및 추가 확인 사항】",
+    "",
+    inputBody
+  ].join("\n");
+  minutesBtn.disabled = true;
+  scriptOnlyBtn.disabled = true;
+  setMinutesStatus("⏳ Gemini AI 핵심 회의록 작성 중...", "loading");
+  try {
+    const result = await callGeminiForMinutes(prompt);
+    const fallbackMessage = result.fallbackFrom
+      ? "\n[3.8 Flash 오류로 Flash-Lite 자동 전환]"
+      : "";
+    if (result.truncated) result.text += "\n\n[주의: 길이 제한으로 회의록 끝부분이 잘렸을 수 있습니다]";
+    session.minutes = `[사용 모델: ${result.model}]${fallbackMessage}\n\n${result.text}`;
+    session.finalMode = "minutes";
+    saveState();
+    minutesBox.value = session.minutes;
+    setMinutesStatus(
+      result.fallbackFrom
+        ? "✅ 회의록 작성 완료. Flash-Lite가 작성했습니다."
+        : `✅ 회의록 작성 완료. 사용 모델: ${result.model}`,
+      "success"
+    );
+  } catch (error) {
+    setMinutesStatus(`❌ 회의록 작성 실패: ${error.message}`, "error");
+  } finally {
+    minutesBtn.disabled = false;
+    scriptOnlyBtn.disabled = false;
+  }
+}
+translationMode.addEventListener("change", updateTranslationUI);
+bufferInput.addEventListener("input", () => {
+  if (!isRunning && bufferInput.value.trim()) postStopActions.hidden = false;
+});
+function absorbManualText() {
+  const text = bufferInput.value.trim();
+  if (isRunning || isFinalizing || !text) return;
+  let session = getActiveSession();
+  if (!session) {
+    session = createSession(directionEl.value, translationMode.value === "on", text);
+    session.endedAt = new Date().toISOString();
+  }
+  const order = getSessionChunks(session.id).length + 1;
+  state.chunks.push({ sessionId: session.id, order, label: `수동 입력 ${order}`, raw: text, refinedSource: text, refinedTranslation: "", engine: "수동 입력" });
+  bufferInput.value = "";
+  pendingRecords = [];
+  saveBuffer();
+  saveState();
+  updateSessionSelector();
+  renderChunks();
+}
+minutesBtn.addEventListener(
+"click",
+buildFinalMinutes
+);
+/* =================================
+스크립트 저장 모드
+================================= */
+scriptOnlyBtn.addEventListener("click", () => {
+absorbManualText();
+const session = getActiveSession();
+if (!session) return;
+session.finalMode = "script-only";
+saveState();
+setMinutesStatus(
+"구간 스크립트 저장 모드로 설정되었습니다. 파일 저장을 눌러주세요.",
+"success"
+);
+});
+/* =================================
+STT 음성인식
+================================= */
+const SR =
+window.SpeechRecognition ||
+window.webkitSpeechRecognition;
+if (SR) {
+recognition = new SR();
+recognition.continuous = true;
+recognition.interimResults = true;
+recognition.maxAlternatives = 1;
+recognition.onstart = () => {
+isRecognizing = true;
+sttStartPending = false;
+if (isRunning) {
+statusText.textContent =
+"🎙️ 실시간 음성인식 중";
+}
+};
+recognition.onresult = event => {
+const resultDirection = activeRecognitionDirection || sessionDirection;
+const resultTranslationEnabled = sessionTranslationEnabled;
+let interim = "";
+const finals = [];
+const startIdx =
+Number.isInteger(event.resultIndex)
+? event.resultIndex
+: 0;
+for (
+let i = startIdx;
+i < event.results.length;
+i++
+) {
+const text =
+event.results[i][0].transcript;
+if (event.results[i].isFinal) {
+if (text.trim()) {
+finals.push(text.trim());
+}
+} else {
+interim += text;
+}
+}
+interimTranscript = interim.trim();
+renderInterim();
+for (const sentence of finals) {
+translationQueue = translationQueue
+.then(() => handleFinalSentence(sentence, {
+  direction: resultDirection,
+  translationEnabled: resultTranslationEnabled
+}))
+.catch(error => {
+statusText.textContent =
+"문장 처리 오류: " + error.message;
+});
+}
+};
+recognition.onerror = event => {
+isRecognizing = false;
+sttStartPending = false;
+if (
+event.error === "not-allowed" ||
+event.error === "service-not-allowed" ||
+event.error === "audio-capture"
+) {
+finishRecording(
+"마이크 권한 또는 오디오 장치 오류로 녹음을 종료했습니다."
+);
+return;
+}
+if (isRunning) {
+scheduleSTTRestart(900);
+}
+};
+recognition.onend = () => {
+isRecognizing = false;
+sttStartPending = false;
+if (isRunning) {
+scheduleSTTRestart(350);
+} else {
+interimTranscript = "";
+renderInterim();
+}
+notifySTTEnded();
+};
+} else {
+statusText.textContent =
+"현재 브라우저는 음성인식을 지원하지 않습니다.";
+startBtn.disabled = true;
+}
+/* =================================
+STT 종료 대기
+================================= */
+function notifySTTEnded() {
+const waiters = sttEndWaiters.slice();
+sttEndWaiters = [];
+waiters.forEach(fn => fn());
+}
+function waitForSTTEnd(timeout = 3000) {
+if (!isRecognizing && !sttStartPending) {
+return Promise.resolve();
+}
+return new Promise(resolve => {
+let finished = false;
+const finish = () => {
+if (finished) return;
+finished = true;
+clearTimeout(timer);
+resolve();
+};
+sttEndWaiters.push(finish);
+const timer = setTimeout(
+finish,
+timeout
+);
+});
+}
+/* =================================
+STT 재시작
+================================= */
+function scheduleSTTRestart(delay = 350) {
+if (!isRunning || !recognition) return;
+clearTimeout(restartTimer);
+restartTimer = setTimeout(() => {
+if (voiceOutputMode.value === "speaker" && "speechSynthesis" in window && speechSynthesis.speaking) { scheduleSTTRestart(500); return; }
+if (
+!isRunning ||
+isRecognizing ||
+sttStartPending
+) {
+return;
+}
+startSTT();
+}, delay);
+}
+function startSTT() {
+if (!recognition) return;
+activeRecognitionDirection = sessionDirection;
+const { src } = getLanguages(activeRecognitionDirection);
+recognition.lang =
+src === "ko" ? "ko-KR" : "en-US";
+sttStartPending = true;
+try {
+recognition.start();
+} catch {
+sttStartPending = false;
+scheduleSTTRestart(800);
+}
+}
+function stopSTT() {
+clearTimeout(restartTimer);
+restartTimer = null;
+if (recognition) {
+try {
+recognition.stop();
+} catch {}
+}
+}
+/* =================================
+화면 유지
+================================= */
+wakeLockBtn.addEventListener("click", async () => {
+try {
+if (!keepAwake) {
+if (!("wakeLock" in navigator)) {
+throw new Error("미지원");
+}
+wakeLock =
+await navigator.wakeLock.request("screen");
+keepAwake = true;
+wakeLockBtn.textContent =
+"💡 화면유지 ON";
+wakeLock.addEventListener("release", () => { wakeLock = null; });
+} else {
+keepAwake = false;
+if (wakeLock) {
+await wakeLock.release();
+wakeLock = null;
+}
+wakeLockBtn.textContent =
+"💡 화면유지 OFF";
+}
+} catch {
+statusText.textContent =
+"화면 유지 기능을 사용할 수 없습니다.";
+}
+});
+document.addEventListener(
+"visibilitychange",
+async () => {
+if (document.visibilityState === "visible") {
+if (isRunning && !isRecognizing) {
+scheduleSTTRestart(350);
+}
+if (
+keepAwake &&
+!wakeLock &&
+"wakeLock" in navigator
+) {
+try {
+wakeLock =
+await navigator.wakeLock.request("screen");
+wakeLock.addEventListener("release", () => { wakeLock = null; });
+} catch {}
+}
+}
+}
+);
+/* =================================
+구간 시간
+================================= */
+function getChunkMs() {
+const mins =
+[2, 5, 10].includes(Number(chunkIntervalEl.value)) ? Number(chunkIntervalEl.value) : 10;
+return mins * 60 * 1000;
+}
+/* =================================
+회의 시작
+================================= */
+startBtn.addEventListener("click", () => {
+if (!recognition || isFinalizing) return;
+let session = getActiveSession();
+if (!session || session.endedAt) {
+const draft = session
+? ""
+: bufferInput.value;
+session = createSession(
+directionEl.value,
+translationMode.value === "on",
+draft
+);
+} else {
+directionEl.value = session.direction;
+translationMode.value =
+session.translationEnabled ? "on" : "off";
+}
+sessionDirection = session.direction;
+sessionTranslationEnabled =
+session.translationEnabled;
+pendingRecords = [];
+isRunning = true;
+const chunkMs = getChunkMs();
+sessionStartMs =
+new Date(session.startedAt).getTime() || Date.now();
+lastChunkMs = Date.now();
+chunkSequence =
+getSessionChunks(session.id).length;
+postStopActions.hidden = true;
+startBtn.disabled = true;
+stopBtn.disabled = false;
+clearBtn.disabled = true;
+directionEl.disabled = false;
+translationMode.disabled = true;
+chunkIntervalEl.disabled = true;
+sessionSelect.disabled = true;
+sessionNameInput.disabled = true;
+updateSessionSelector();
+if (translationMode.value === "on") getBuiltInTranslator(sessionDirection);
+startSTT();
+clearInterval(tickTimer);
+tickTimer = setInterval(() => {
+const now = Date.now();
+const elapsed =
+now - sessionStartMs;
+const remain = Math.max(
+0,
+chunkMs - (now - lastChunkMs)
+);
+timerInfo.textContent =
+`경과 ${fmtDuration(elapsed)} / 다음 구간 ${fmtDuration(remain)}`;
+if (now - lastChunkMs >= chunkMs) {
+const snapshot = takeSegment();
+lastChunkMs = now;
+if (snapshot.raw.trim()) {
+chunkSequence++;
+enqueueChunk(
+snapshot,
+`구간 ${chunkSequence}`,
+chunkSequence
+);
+}
+}
+}, 1000);
+statusText.textContent =
+"🎙️ 실시간 통역 및 회의 기록 중";
+saveState();
+});
+/* =================================
+회의 종료 및 최종 정리
+================================= */
+async function finishRecording(reason = "") {
+if (isFinalizing || !isRunning) return;
+isFinalizing = true;
+isRunning = false;
+clearInterval(tickTimer);
+tickTimer = null;
+startBtn.disabled = true;
+stopBtn.disabled = true;
+statusText.textContent =
+"남은 음성인식 및 번역 작업 정리 중...";
+try {
+const ended = waitForSTTEnd(3000);
+stopSTT();
+await ended;
+interimTranscript = "";
+renderInterim();
+await translationQueue;
+await mtQueue;
+const snapshot = takeSegment();
+if (snapshot.raw.trim()) {
+chunkSequence++;
+enqueueChunk(
+snapshot,
+`종료 구간 ${chunkSequence}`,
+chunkSequence
+);
+}
+await chunkQueue;
+const session = getActiveSession();
+if (session) {
+session.endedAt =
+new Date().toISOString();
+}
+saveState();
+renderAll();
+updateSessionSelector();
+postStopActions.hidden = false;
+statusText.textContent =
+reason ||
+"정리 완료! 핵심 AI 회의록 작성 또는 파일 저장을 선택하세요.";
+} catch (error) {
+statusText.textContent =
+"회의 종료 처리 오류: " + error.message;
+} finally {
+startBtn.disabled = false;
+stopBtn.disabled = true;
+clearBtn.disabled = false;
+directionEl.disabled = false;
+translationMode.disabled = false;
+chunkIntervalEl.disabled = false;
+sessionSelect.disabled = false;
+sessionNameInput.disabled = false;
+isFinalizing = false;
+updateTimerIdle();
+syncFilenameFromSession();
+}
+}
+stopBtn.addEventListener("click", () => {
+finishRecording();
+});
+/* =================================
+파일 다운로드
+================================= */
+function downloadTextFile(filename, content) {
+const blob = new Blob(
+["\uFEFF", content],
+{ type: "text/plain;charset=utf-8" }
+);
+const url = URL.createObjectURL(blob);
+const a = document.createElement("a");
+a.href = url;
+a.download = filename;
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(
+() => URL.revokeObjectURL(url),
+2000
+);
+}
+/* =================================
+내보내기 데이터
+================================= */
+function buildExportBody() {
+  const session = getActiveSession();
+  if (!session) return "회의 기록이 없습니다.";
+  const sentences = getSessionSentences(session.id);
+  const chunks = getSessionChunks(session.id);
+  const merged = getMergedTexts();
+  const srcText = sentences
+    .map(item => `[${item.time}] ${item.src}`)
+    .join("\n");
+  const dstText = sentences
+    .filter(item => item.dst)
+    .map(item => `[${item.time}] ${item.dst}`)
+    .join("\n");
+  const chunkText = chunks.map(item =>
+    `【${item.label || "구간"}】 (${item.engine || ""})\n\n[원문]\n${item.refinedSource || item.raw || ""}\n\n[번역]\n${item.refinedTranslation || ""}`
+  ).join("\n\n");
+  return [
+    "=== 실시간 통역 회의록 V2.3 진단판 ===",
+    "",
+    `[회의명] ${session.name || "회의"}`,
+    `[회의 시작] ${session.startedAt || ""}`,
+    `[회의 종료] ${session.endedAt || "미종료"}`,
+    `[현재 통역 방향] ${session.direction || ""}`,
+    "",
+    "[최종 회의록]",
+    minutesBox.value.trim() || session.minutes || "작성 생략",
+    "",
+    "[구간별 AI 정제 기록]",
+    chunkText,
+    "",
+    "[원문 로그]",
+    srcText,
+    "",
+    "[번역 로그]",
+    dstText,
+    "",
+    "[통합 원문]",
+    merged.source,
+    "",
+    "[통합 번역]",
+    merged.translation
+  ].join("\n");
+}
+/* =================================
+긴급 백업
+================================= */
+backupBtn.addEventListener("click", () => {
+const base = getExportFilename();
+downloadTextFile(
+`${base}_backup.txt`,
+buildExportBody()
+);
+statusText.textContent =
+"긴급 백업 파일 저장을 요청했습니다.";
+});
+/* =================================
+일반 파일 저장
+================================= */
+exportBtn.addEventListener("click", () => {
+const base = getExportFilename();
+downloadTextFile(
+`${base}.txt`,
+buildExportBody()
+);
+statusText.textContent =
+`${base}.txt 저장을 요청했습니다.`;
+});
+/* =================================
+전체 초기화
+================================= */
+clearBtn.addEventListener("click", () => {
+if (isRunning || isFinalizing) return;
+if (!confirm(
+"저장된 모든 회의 기록과 세션을 초기화하시겠습니까?"
+)) {
+return;
+}
+state = {
+sentences: [],
+chunks: [],
+sessions: [],
+activeSessionId: ""
+};
+pendingRecords = [];
+interimTranscript = "";
+chunkSequence = 0;
+translationQueue = Promise.resolve();
+chunkQueue = Promise.resolve();
+lastTranslatedSpeech = null;
+repeatLastSpeechBtn.disabled = true;
+if ("speechSynthesis" in window) {
+speechSynthesis.cancel();
+}
+bufferInput.value = "";
+minutesBox.value = "";
+sessionNameInput.value = "";
+filenameManuallyEdited = false;
+localStorage.removeItem(STATE_STORAGE);
+localStorage.removeItem(LEGACY_STATE_STORAGE);
+localStorage.removeItem(BUFFER_STORAGE);
+localStorage.removeItem(
+"studio_session_name_draft_v21"
+);
+for (
+let i = localStorage.length - 1;
+i >= 0;
+i--
+) {
+const key = localStorage.key(i);
+if (
+key &&
+key.startsWith(BUFFER_PREFIX)
+) {
+localStorage.removeItem(key);
+}
+}
+saveState();
+updateSessionSelector();
+renderAll();
+postStopActions.hidden = true;
+syncFilenameFromSession();
+setMinutesStatus(
+"회의 기록이 초기화되었습니다."
+);
+statusText.textContent =
+"모든 회의 기록이 초기화되었습니다.";
+updateTimerIdle();
+});
+/* =================================
+초기 실행
+================================= */
+updateSessionSelector();
+updateSessionView();
+renderAll();
+</script>
+</body>
+</html>
